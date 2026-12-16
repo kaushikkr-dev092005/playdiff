@@ -1,0 +1,395 @@
+{
+  "at": "2026-12-15T07:49:50.468Z",
+  "commit": "3eeb6026bc7f25884491fbadc1941aaffe0ed104",
+  "runs": 1,
+  "results": [
+    {
+      "label": "baseline",
+      "run": 1,
+      "passed": 3227,
+      "failed": 11,
+      "skipped": 48,
+      "total": 3286,
+      "ms": 529726,
+      "failures": [
+        {
+          "test": "excalidraw-app/tests/collabMessageFormat.test.tsx › collaboration message formats joining a room asks for the second format from a server that relays it",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\nod"
+        },
+        {
+          "test": "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx › binding text to an arrow endpoint hover affordance highlights a free arrow endpoint while the text tool is active",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\nod"
+        },
+        {
+          "test": "packages/excalidraw/tests/history.test.tsx › history singleplayer undo/redo keeps a font repair deferred during a drag out of the drag's undo entry",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\nod"
+        },
+        {
+          "test": "packages/excalidraw/tests/interactivity.test.tsx › baseline (interactive & ui enabled by default) user input mechanisms used in this suite actually affect the editor",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\nod"
+        },
+        {
+          "test": "packages/excalidraw/tests/selection.test.tsx › box-selection should allow adding to selection via box-select when holding shift",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\nod"
+        },
+        {
+          "test": "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx › textWysiwyg start text editing should prefer editing selected text element (non-bindable container present)",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\nod"
+        },
+        {
+          "test": "packages/excalidraw/components/FontPicker/FontPicker.test.tsx › FontPicker only reacts to provider key changes, not resolver identity",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\nod"
+        },
+        {
+          "test": "packages/excalidraw/tests/element/elbowArrow.test.tsx › elbow arrow segment move can move the second segment of a fully connected elbow arrow",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\nod"
+        },
+        {
+          "test": "packages/excalidraw/tests/element/frame.test.tsx › adding elements to frames should add a group a new frame matches edge to edge",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\nod"
+        },
+        {
+          "test": "packages/excalidraw/tests/element/linearElementEditor.test.tsx › Test Linear Elements should normalize the element points at creation",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\nod"
+        },
+        {
+          "test": "packages/excalidraw/tests/element/resize.test.tsx › generic element resizes with handle 'n'",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-baseline-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\nod"
+        }
+      ]
+    },
+    {
+      "label": "final",
+      "run": 1,
+      "passed": 3239,
+      "failed": 5,
+      "skipped": 48,
+      "total": 3292,
+      "ms": 488019,
+      "failures": [
+        {
+          "test": "packages/excalidraw/tests/onDuplicate.test.tsx › props.onDuplicate returning new objects for duplicates duplicate action",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-final-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-final-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\node_modu"
+        },
+        {
+          "test": "packages/excalidraw/tests/scrollConstraints.test.tsx › setViewport lock (integration) installs a scroll lock and prevents keyboard panning out of the box",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-final-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-final-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\node_modu"
+        },
+        {
+          "test": "packages/excalidraw/components/Stats/stats.test.tsx › binding with linear elements should remain bound to linear element on small position change",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-final-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-final-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\node_modu"
+        },
+        {
+          "test": "packages/excalidraw/tests/element/align.test.tsx › aligning aligns two objects correctly to the top",
+          "message": "Error: still loading     at C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-final-1\\packages\\excalidraw\\tests\\test-utils.ts:108:13     at runWithExpensiveErrorDiagnosticsDisabled (C:\\Users\\1979j\\AppData\\Local\\Temp\\playdiff-wt\\suite-final-1\\node_modules\\.pnpm\\@testing-library+dom@10.4.0\\node_modu"
+        },
+        {
+          "test": "packages/excalidraw/tests/element/zindex.test.tsx › z-index manipulation send back",
+          "message": "Error: Test timed out in 5000ms. If this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".     at resolve (file:///C:/Users/1979j/AppData/Local/Temp/playdiff-wt/suite-final-1/node_modules/.pnpm/@vitest+runner@3.0.6/node_modules/@vitest/run"
+        }
+      ]
+    }
+  ],
+  "failedOnlyWithPatch": [
+    "packages/excalidraw/tests/onDuplicate.test.tsx › props.onDuplicate returning new objects for duplicates duplicate action",
+    "packages/excalidraw/tests/scrollConstraints.test.tsx › setViewport lock (integration) installs a scroll lock and prevents keyboard panning out of the box",
+    "packages/excalidraw/components/Stats/stats.test.tsx › binding with linear elements should remain bound to linear element on small position change",
+    "packages/excalidraw/tests/element/align.test.tsx › aligning aligns two objects correctly to the top",
+    "packages/excalidraw/tests/element/zindex.test.tsx › z-index manipulation send back"
+  ],
+  "failedOnlyOnBaseline": [
+    "excalidraw-app/tests/collabMessageFormat.test.tsx › collaboration message formats joining a room asks for the second format from a server that relays it",
+    "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx › binding text to an arrow endpoint hover affordance highlights a free arrow endpoint while the text tool is active",
+    "packages/excalidraw/tests/history.test.tsx › history singleplayer undo/redo keeps a font repair deferred during a drag out of the drag's undo entry",
+    "packages/excalidraw/tests/interactivity.test.tsx › baseline (interactive & ui enabled by default) user input mechanisms used in this suite actually affect the editor",
+    "packages/excalidraw/tests/selection.test.tsx › box-selection should allow adding to selection via box-select when holding shift",
+    "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx › textWysiwyg start text editing should prefer editing selected text element (non-bindable container present)",
+    "packages/excalidraw/components/FontPicker/FontPicker.test.tsx › FontPicker only reacts to provider key changes, not resolver identity",
+    "packages/excalidraw/tests/element/elbowArrow.test.tsx › elbow arrow segment move can move the second segment of a fully connected elbow arrow",
+    "packages/excalidraw/tests/element/frame.test.tsx › adding elements to frames should add a group a new frame matches edge to edge",
+    "packages/excalidraw/tests/element/linearElementEditor.test.tsx › Test Linear Elements should normalize the element points at creation",
+    "packages/excalidraw/tests/element/resize.test.tsx › generic element resizes with handle 'n'"
+  ],
+  "note": "Tests failing on the clean baseline are pre-existing in this environment (Windows, Node 26). Only failures that never occur on the baseline count against the patch.",
+  "rerunOfFailedFiles": {
+    "at": "2026-12-15T08:19:04.392Z",
+    "files": [
+      "excalidraw-app/tests/collabMessageFormat.test.tsx",
+      "packages/excalidraw/components/FontPicker/FontPicker.test.tsx",
+      "packages/excalidraw/components/Stats/stats.test.tsx",
+      "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx",
+      "packages/excalidraw/tests/element/align.test.tsx",
+      "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+      "packages/excalidraw/tests/element/frame.test.tsx",
+      "packages/excalidraw/tests/element/linearElementEditor.test.tsx",
+      "packages/excalidraw/tests/element/resize.test.tsx",
+      "packages/excalidraw/tests/element/zindex.test.tsx",
+      "packages/excalidraw/tests/history.test.tsx",
+      "packages/excalidraw/tests/interactivity.test.tsx",
+      "packages/excalidraw/tests/onDuplicate.test.tsx",
+      "packages/excalidraw/tests/scrollConstraints.test.tsx",
+      "packages/excalidraw/tests/selection.test.tsx",
+      "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx"
+    ],
+    "baseline": [
+      {
+        "file": "excalidraw-app/tests/collabMessageFormat.test.tsx",
+        "status": "pass",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/components/FontPicker/FontPicker.test.tsx",
+        "status": "pass",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/components/Stats/stats.test.tsx",
+        "status": "pass",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx",
+        "status": "pass",
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/element/align.test.tsx",
+        "status": "pass",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+        "status": "pass",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/element/frame.test.tsx",
+        "status": "pass",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 30,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/element/linearElementEditor.test.tsx",
+        "status": "pass",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 1,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/element/resize.test.tsx",
+        "status": "pass",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 2,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/element/zindex.test.tsx",
+        "status": "pass",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/history.test.tsx",
+        "status": "pass",
+        "passed": 65,
+        "failed": 0,
+        "skipped": 1,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/interactivity.test.tsx",
+        "status": "pass",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/onDuplicate.test.tsx",
+        "status": "pass",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/scrollConstraints.test.tsx",
+        "status": "pass",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/selection.test.tsx",
+        "status": "pass",
+        "passed": 63,
+        "failed": 0,
+        "skipped": 1,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx",
+        "status": "pass",
+        "passed": 150,
+        "failed": 0,
+        "skipped": 1,
+        "failedNames": []
+      }
+    ],
+    "final": [
+      {
+        "file": "excalidraw-app/tests/collabMessageFormat.test.tsx",
+        "status": "pass",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/components/FontPicker/FontPicker.test.tsx",
+        "status": "pass",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/components/Stats/stats.test.tsx",
+        "status": "pass",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx",
+        "status": "pass",
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/element/align.test.tsx",
+        "status": "pass",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+        "status": "pass",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/element/frame.test.tsx",
+        "status": "pass",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 30,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/element/linearElementEditor.test.tsx",
+        "status": "pass",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 1,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/element/resize.test.tsx",
+        "status": "pass",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 2,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/element/zindex.test.tsx",
+        "status": "pass",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/history.test.tsx",
+        "status": "pass",
+        "passed": 65,
+        "failed": 0,
+        "skipped": 1,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/interactivity.test.tsx",
+        "status": "pass",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/onDuplicate.test.tsx",
+        "status": "pass",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/scrollConstraints.test.tsx",
+        "status": "pass",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/tests/selection.test.tsx",
+        "status": "pass",
+        "passed": 63,
+        "failed": 0,
+        "skipped": 1,
+        "failedNames": []
+      },
+      {
+        "file": "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx",
+        "status": "pass",
+        "passed": 150,
+        "failed": 0,
+        "skipped": 1,
+        "failedNames": []
+      }
+    ]
+  }
+}

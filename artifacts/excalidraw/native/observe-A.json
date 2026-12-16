@@ -1,0 +1,302 @@
+[
+  {
+    "scene": "minimal",
+    "predicted": [
+      "B",
+      "R"
+    ],
+    "compiled": [
+      "B",
+      "R"
+    ],
+    "native": [
+      "B",
+      "R"
+    ],
+    "nativeIds": [
+      "id0",
+      "id1"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "five-shapes",
+    "predicted": [
+      "F",
+      "R",
+      "T"
+    ],
+    "compiled": [
+      "F",
+      "R",
+      "T"
+    ],
+    "native": [
+      "F",
+      "R",
+      "T"
+    ],
+    "nativeIds": [
+      "id0",
+      "id1",
+      "id3"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "base-identical",
+    "predicted": [
+      "R",
+      "R2",
+      "R3"
+    ],
+    "compiled": [
+      "R",
+      "R2",
+      "R3"
+    ],
+    "native": [
+      "R",
+      "R2",
+      "R3"
+    ],
+    "nativeIds": [
+      "id0",
+      "id1",
+      "id2"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "base-distractors",
+    "predicted": [
+      "R",
+      "R2"
+    ],
+    "compiled": [
+      "R",
+      "R2"
+    ],
+    "native": [
+      "R",
+      "R2"
+    ],
+    "nativeIds": [
+      "id0",
+      "id2"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "base-restricted",
+    "predicted": [
+      "R"
+    ],
+    "compiled": [
+      "R"
+    ],
+    "native": [
+      "R"
+    ],
+    "nativeIds": [
+      "id0"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "base-unsupported",
+    "predicted": [
+      "R",
+      "R2"
+    ],
+    "compiled": [
+      "R",
+      "R2"
+    ],
+    "native": [
+      "R",
+      "R2"
+    ],
+    "nativeIds": [
+      "id0",
+      "id2"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "heldout: exact match only",
+    "predicted": [
+      "M",
+      "R"
+    ],
+    "compiled": [
+      "M",
+      "R"
+    ],
+    "native": [
+      "M",
+      "R"
+    ],
+    "nativeIds": [
+      "id0",
+      "id1"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "heldout: same fill only",
+    "predicted": [
+      "F",
+      "R"
+    ],
+    "compiled": [
+      "F",
+      "R"
+    ],
+    "native": [
+      "F",
+      "R"
+    ],
+    "nativeIds": [
+      "id0",
+      "id1"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "heldout: same outline only",
+    "predicted": [
+      "R"
+    ],
+    "compiled": [
+      "R"
+    ],
+    "native": [
+      "R"
+    ],
+    "nativeIds": [
+      "id0"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "heldout: neither matches",
+    "predicted": [
+      "R"
+    ],
+    "compiled": [
+      "R"
+    ],
+    "native": [
+      "R"
+    ],
+    "nativeIds": [
+      "id0"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "heldout: empty selection",
+    "predicted": [],
+    "compiled": [],
+    "native": [],
+    "nativeIds": [],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "heldout: locked and deleted twins",
+    "predicted": [
+      "M",
+      "R"
+    ],
+    "compiled": [
+      "M",
+      "R"
+    ],
+    "native": [
+      "M",
+      "R"
+    ],
+    "nativeIds": [
+      "id0",
+      "id3"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "heldout: shuffled order, duplicated match",
+    "predicted": [
+      "F",
+      "R",
+      "T",
+      "T2"
+    ],
+    "compiled": [
+      "F",
+      "R",
+      "T",
+      "T2"
+    ],
+    "native": [
+      "F",
+      "R",
+      "T",
+      "T2"
+    ],
+    "nativeIds": [
+      "id1",
+      "id2",
+      "id3",
+      "id4"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  },
+  {
+    "scene": "heldout: different reference",
+    "predicted": [
+      "D",
+      "S"
+    ],
+    "compiled": [
+      "D",
+      "S"
+    ],
+    "native": [
+      "D",
+      "S"
+    ],
+    "nativeIds": [
+      "id2",
+      "id4"
+    ],
+    "orderUnchanged": true,
+    "registered": true,
+    "agree": true
+  }
+]

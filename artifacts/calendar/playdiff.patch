@@ -1,0 +1,34 @@
+diff --git a/src/rule.ts b/src/rule.ts
+--- a/src/rule.ts
++++ b/src/rule.ts
+@@ -1,8 +1,8 @@
+ // Where a future occurrence goes when "this and all future" is moved.
+-// Emitted by PlayDiff from a checked policy. Rule: retime(to: later(time: currentStart))
++// Emitted by PlayDiff from a checked policy. Rule: retime(to: if(cond: isException, then: currentStart, else: later(time: currentStart)))
+ import type { Occurrence } from "./types";
+ 
+ export function newStart(occurrence: Occurrence, deltaMin: number): number {
+-  const rule: (o: Occurrence) => number = (it1) => (it1.start + deltaMin);
++  const rule: (o: Occurrence) => number = (it1) => ((it1.start !== it1.seriesStart) ? it1.start : (it1.start + deltaMin));
+   return rule(occurrence);
+ }
+diff --git a/tests/playdiff/decision-462fdbcb3248.test.ts b/tests/playdiff/decision-462fdbcb3248.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/playdiff/decision-462fdbcb3248.test.ts
+@@ -0,0 +1,15 @@
++// PlayDiff decision test. Expected values were approved by a person, not computed by the code under test.
++import { expect, it } from "vitest";
++import { reschedule, shiftFromHere } from "../../src/series";
++import type { Series } from "../../src/types";
++
++const START: Series = {"title":"Race debrief","occurrences":[{"id":"occ-1","seriesStart":29943900,"start":29943900,"durationMin":45},{"id":"occ-2","seriesStart":29953980,"start":29953980,"durationMin":45},{"id":"occ-3","seriesStart":29964060,"start":29964060,"durationMin":45}]};
++
++it("decision 462fdbcb3248: Move this and all future meetings one hour later.", () => {
++  let s = START;
++  s = reschedule(s, "occ-3", 29964180);
++  s = shiftFromHere(s, "occ-2", 60);
++  expect(s.occurrences.find((o) => o.id === "occ-1")?.start, "occ-1.start").toBe(29943900);
++  expect(s.occurrences.find((o) => o.id === "occ-2")?.start, "occ-2.start").toBe(29954040);
++  expect(s.occurrences.find((o) => o.id === "occ-3")?.start, "occ-3.start").toBe(29964180);
++});

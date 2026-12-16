@@ -1,0 +1,51 @@
+{
+  "name": "playdiff",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PlayDiff finds the shortest interaction where two passing implementations disagree, lets a human decide, and turns that decision into a test and a patch.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "playdiff": "./bin/playdiff.mjs"
+  },
+  "scripts": {
+    "dev": "node --import tsx scripts/dev.ts",
+    "dev:client": "vite",
+    "dev:server": "tsx watch server/index.ts",
+    "start": "node --import tsx server/index.ts",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "check": "npm run format:check && npm run typecheck && npm run test",
+    "benchmark": "tsx scripts/benchmark.ts",
+    "test:e2e": "playwright test",
+    "verify:export": "tsx scripts/verify-export.ts",
+    "verify:offline": "tsx scripts/verify-offline.ts",
+    "smoke:live": "tsx scripts/smoke-live.ts",
+    "eval": "tsx scripts/eval.ts",
+    "playdiff": "tsx src/cli/index.ts"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "openai": "7.74.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
+  }
+}

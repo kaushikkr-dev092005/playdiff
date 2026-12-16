@@ -1,0 +1,248 @@
+{
+  "at": "2026-12-15T06:58:26.346Z",
+  "domain": "Excalidraw Select similar (PlayDiff model; native behavior verified separately by the pipeline)",
+  "heldOut": {
+    "scenes": [
+      "exact match only",
+      "same fill only",
+      "same outline only",
+      "neither matches",
+      "empty selection",
+      "locked and deleted twins",
+      "shuffled order, duplicated match",
+      "different reference"
+    ],
+    "seed": 777,
+    "withheldFromSynthesis": true
+  },
+  "timeToFirstDisagreementMs": 5.01,
+  "disagreementDepth": 2,
+  "information": "Fixed pair and local search never see the requirement text. Direct Nexus sees only the requirement and the public operation schema. The full workflow additionally gets one human demonstration on the five-shape scene (simulated here from the stated intent).",
+  "live": {
+    "status": "not run: FIREWORKS_API_KEY not set (unverified)"
+  },
+  "rows": [
+    {
+      "requirement": "and",
+      "text": "Select shapes with the same fill and outline as this one.",
+      "kind": "explicit",
+      "intent": "same-fill-and-outline",
+      "fixedPair": {
+        "A": {
+          "correct": 5,
+          "total": 8
+        },
+        "B": {
+          "correct": 5,
+          "total": 8
+        },
+        "usesRequirementText": false
+      },
+      "localSearchNoHuman": {
+        "program": "select(where: sameAs(field: \"backgroundColor\"))",
+        "heldOut": {
+          "correct": 5,
+          "total": 8
+        },
+        "usesRequirementText": false,
+        "tried": 7
+      },
+      "directNexus": "not run (no key)",
+      "fullWorkflowLocal": {
+        "program": "select(where: and(sameAs(field: \"backgroundColor\"), sameAs(field: \"strokeColor\")))",
+        "heldOut": {
+          "correct": 8,
+          "total": 8
+        },
+        "humanCorrections": 1,
+        "abstained": false,
+        "modelCalls": 0
+      }
+    },
+    {
+      "requirement": "or",
+      "text": "Select shapes with the same fill or outline as this one.",
+      "kind": "explicit (differs from 'and' by one word)",
+      "intent": "same-fill-or-outline",
+      "fixedPair": {
+        "A": {
+          "correct": 5,
+          "total": 8
+        },
+        "B": {
+          "correct": 5,
+          "total": 8
+        },
+        "usesRequirementText": false
+      },
+      "localSearchNoHuman": {
+        "program": "select(where: sameAs(field: \"backgroundColor\"))",
+        "heldOut": {
+          "correct": 5,
+          "total": 8
+        },
+        "usesRequirementText": false,
+        "tried": 7
+      },
+      "directNexus": "not run (no key)",
+      "fullWorkflowLocal": {
+        "program": "select(where: or(sameAs(field: \"backgroundColor\"), sameAs(field: \"strokeColor\")))",
+        "heldOut": {
+          "correct": 8,
+          "total": 8
+        },
+        "humanCorrections": 1,
+        "abstained": false,
+        "modelCalls": 0
+      }
+    },
+    {
+      "requirement": "and-para",
+      "text": "Select every shape whose background and border both match this one.",
+      "kind": "paraphrase",
+      "intent": "same-fill-and-outline",
+      "fixedPair": {
+        "A": {
+          "correct": 5,
+          "total": 8
+        },
+        "B": {
+          "correct": 5,
+          "total": 8
+        },
+        "usesRequirementText": false
+      },
+      "localSearchNoHuman": {
+        "program": "select(where: sameAs(field: \"backgroundColor\"))",
+        "heldOut": {
+          "correct": 5,
+          "total": 8
+        },
+        "usesRequirementText": false,
+        "tried": 7
+      },
+      "directNexus": "not run (no key)",
+      "fullWorkflowLocal": {
+        "program": "select(where: and(sameAs(field: \"backgroundColor\"), sameAs(field: \"strokeColor\")))",
+        "heldOut": {
+          "correct": 8,
+          "total": 8
+        },
+        "humanCorrections": 1,
+        "abstained": false,
+        "modelCalls": 0
+      }
+    },
+    {
+      "requirement": "or-para",
+      "text": "Select shapes that share either the background or the border color with this one.",
+      "kind": "paraphrase",
+      "intent": "same-fill-or-outline",
+      "fixedPair": {
+        "A": {
+          "correct": 5,
+          "total": 8
+        },
+        "B": {
+          "correct": 5,
+          "total": 8
+        },
+        "usesRequirementText": false
+      },
+      "localSearchNoHuman": {
+        "program": "select(where: sameAs(field: \"backgroundColor\"))",
+        "heldOut": {
+          "correct": 5,
+          "total": 8
+        },
+        "usesRequirementText": false,
+        "tried": 7
+      },
+      "directNexus": "not run (no key)",
+      "fullWorkflowLocal": {
+        "program": "select(where: or(sameAs(field: \"backgroundColor\"), sameAs(field: \"strokeColor\")))",
+        "heldOut": {
+          "correct": 8,
+          "total": 8
+        },
+        "humanCorrections": 1,
+        "abstained": false,
+        "modelCalls": 0
+      }
+    },
+    {
+      "requirement": "vague",
+      "text": "Select shapes that look like this one.",
+      "kind": "ambiguous (intent confirmed by the person afterwards)",
+      "intent": "same-fill-and-outline",
+      "fixedPair": {
+        "A": {
+          "correct": 5,
+          "total": 8
+        },
+        "B": {
+          "correct": 5,
+          "total": 8
+        },
+        "usesRequirementText": false
+      },
+      "localSearchNoHuman": {
+        "program": "select(where: sameAs(field: \"backgroundColor\"))",
+        "heldOut": {
+          "correct": 5,
+          "total": 8
+        },
+        "usesRequirementText": false,
+        "tried": 7
+      },
+      "directNexus": "not run (no key)",
+      "fullWorkflowLocal": {
+        "program": "select(where: and(sameAs(field: \"backgroundColor\"), sameAs(field: \"strokeColor\")))",
+        "heldOut": {
+          "correct": 8,
+          "total": 8
+        },
+        "humanCorrections": 1,
+        "abstained": false,
+        "modelCalls": 0
+      }
+    },
+    {
+      "requirement": "size",
+      "text": "Select shapes the same size as this one.",
+      "kind": "unsupported (no size primitive)",
+      "intent": "unsupported",
+      "fixedPair": {
+        "A": {
+          "correct": 0,
+          "total": 1
+        },
+        "B": {
+          "correct": 0,
+          "total": 1
+        },
+        "usesRequirementText": false
+      },
+      "localSearchNoHuman": {
+        "program": "select(where: sameAs(field: \"backgroundColor\"))",
+        "heldOut": {
+          "correct": 0,
+          "total": 1
+        },
+        "usesRequirementText": false,
+        "tried": 7
+      },
+      "directNexus": "not run (no key)",
+      "fullWorkflowLocal": {
+        "program": null,
+        "heldOut": {
+          "correct": 1,
+          "total": 1
+        },
+        "humanCorrections": 0,
+        "abstained": true,
+        "modelCalls": 0
+      }
+    }
+  ]
+}

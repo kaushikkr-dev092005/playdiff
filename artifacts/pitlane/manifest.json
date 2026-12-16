@@ -1,0 +1,55 @@
+{
+  "schema": "playdiff.manifest/1",
+  "generator": "PlayDiff 0.1.0",
+  "adapter": {
+    "id": "pitlane",
+    "version": "pitlane@1.0.0"
+  },
+  "decision": {
+    "id": "b8983a8ca8e0877359466fdbaf38b4759539731045e08b18525168f9a2a27eed",
+    "revision": 1,
+    "choice": {
+      "kind": "neither",
+      "candidateId": null
+    },
+    "rule": null
+  },
+  "base": {
+    "root": "examples/pitlane-app",
+    "files": {
+      "package.json": "85a1e828190467f3e680bdaa13e92dbb2c8fc385a01c9a177dd8896cc3b8aecd",
+      "package-lock.json": "d3db8e05a062899caff1ca38af4fba876037e89847d837f59d64e536cb3a46ab",
+      "tsconfig.json": "cbb2138764472463c7180fc0b6b34d7bfe4bf135d682553995973a9d83d98c07",
+      "src/types.ts": "1afd331c27a14c07c72ac593429239e8d07a2d8a27472c460f8efdea47ddcf5f",
+      "src/board.ts": "d77d665f3394433ccaf008c4e489469a0cce9773e605fc6bb088f485e89c3032",
+      "src/undo.ts": "85b3f93475eb9f4f8aca02c1e22cec491200d34e989437298111f95f6e798a2d",
+      "tests/baseline.test.ts": "bca25173fd00d94aff6fdf60163a5e4dba3627cefe556173fcc661a8963dded1"
+    }
+  },
+  "outputs": {
+    "patch": "playdiff.patch",
+    "test": "tests/playdiff/decision-b8983a8ca8e0.test.ts",
+    "fixture": "playdiff/decision-b8983a8ca8e0.json",
+    "policyModule": "src/undo.ts"
+  },
+  "hashes": {
+    "test": "e80fe8fc4620dc4fe486843e726db5fb6a24df1f3fc96e128bd6be33ff187fb4",
+    "patch": "e2a168959e592d26d6fb2fa13cfafcb084b0931bf8f579a86f1e4584e0051233",
+    "policy": "e8cf1dc620cd565fc4f57a2ad519ffa433871315309cdd508535bfe65b570866"
+  },
+  "provenance": {
+    "mode": "local",
+    "source": "local-search",
+    "requestedModel": null,
+    "returnedModel": null,
+    "generationMs": null,
+    "note": "Local policy search"
+  },
+  "verify": [
+    "npm ci",
+    "git apply --check playdiff.patch",
+    "git apply playdiff.patch",
+    "npm run typecheck",
+    "npm test"
+  ]
+}

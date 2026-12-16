@@ -1,0 +1,81 @@
+{
+  "schema": "playdiff.decision/1",
+  "id": "0515609e0aa22a0141abc3f9159c96707c3535956936831960902e2bc98a6431",
+  "createdAt": "2026-12-15T00:00:00.000Z",
+  "testHash": null,
+  "revision": 1,
+  "supersedes": null,
+  "adapter": {
+    "id": "cart",
+    "version": "cart@1.0.0"
+  },
+  "requirement": "Apply the discount and calculate tax.",
+  "initial": {
+    "lines": [
+      {
+        "sku": "kit-01",
+        "name": "Pit crew kit",
+        "unitCents": 10000,
+        "qty": 1
+      }
+    ],
+    "discount": {
+      "kind": "percent",
+      "basisPoints": 1000,
+      "capCents": null
+    },
+    "taxBasisPoints": 1000,
+    "receipt": null
+  },
+  "actions": [
+    {
+      "type": "checkout",
+      "actor": "You"
+    }
+  ],
+  "assertions": [
+    {
+      "path": "receipt.subtotal",
+      "expected": 10000
+    },
+    {
+      "path": "receipt.discount",
+      "expected": 1100
+    },
+    {
+      "path": "receipt.tax",
+      "expected": 1000
+    },
+    {
+      "path": "receipt.total",
+      "expected": 9900
+    }
+  ],
+  "choice": {
+    "kind": "neither",
+    "candidateId": null
+  },
+  "candidates": [],
+  "selected": null,
+  "rule": {
+    "id": "discount-on-taxed-total",
+    "text": "The discount is computed on the price including tax."
+  },
+  "provenance": {
+    "mode": "local",
+    "source": "local-search",
+    "requestedModel": null,
+    "returnedModel": null,
+    "generationMs": null,
+    "note": "Local policy search"
+  },
+  "baseFiles": {
+    "package.json": "37d75c6f51b7261c4b59a0328e75a8ebb0be4bcf97e2bbcd52c95c386bdad690",
+    "package-lock.json": "a47decffcdfdf842ae61c614ba0728ba8d77485399be9a3160d67c5ed5fc2d50",
+    "tsconfig.json": "cbb2138764472463c7180fc0b6b34d7bfe4bf135d682553995973a9d83d98c07",
+    "src/types.ts": "5162725755cc6fea77d30a50735008f840ac8b2dad74d6390ed736abcaf9c9fb",
+    "src/checkout.ts": "20761910d8ed3d6defc1eacad303326bcca40924b37bb8c96dbee331d1700988",
+    "src/rule.ts": "6914ef6c61fc8e32c2320419328a0b307e2a435b03cb17800a0f1ccfb3affa1f",
+    "tests/baseline.test.ts": "416633c5caa48750b53b84caa7095e5dc5fe2f38d2ea37c4467213195e5dd407"
+  }
+}

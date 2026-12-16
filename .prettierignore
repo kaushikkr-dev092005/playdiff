@@ -1,0 +1,11 @@
+node_modules
+dist
+.work
+artifacts
+test-results
+playwright-report
+package-lock.json
+examples/**/package-lock.json
+integrations/*/base
+*.md
+examples

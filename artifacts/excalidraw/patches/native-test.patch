@@ -1,0 +1,505 @@
+diff --git a/packages/excalidraw/tests/selectSimilar.test.tsx b/packages/excalidraw/tests/selectSimilar.test.tsx
+new file mode 100644
+index 00000000..36242cc7
+--- /dev/null
++++ b/packages/excalidraw/tests/selectSimilar.test.tsx
+@@ -0,0 +1,499 @@
++import React from "react";
++
++import { reseed } from "@excalidraw/common";
++
++import { actionSelectAll, actionSelectSimilar } from "../actions";
++import { Excalidraw } from "../index";
++
++import { API } from "./helpers/api";
++import { act, render, unmountComponent } from "./test-utils";
++
++// Decision 67ab8b2019c7403c0fe2d9baece777b0534420d6d789de347492ef0c3b1f8c2a
++// Requirement: Select shapes that look like this one.
++// Rule: Similar means the same fill AND the same outline.
++// Expected selections were approved by a person; they are not computed by the code under test.
++
++unmountComponent();
++
++const { h } = window;
++
++type Row = {
++  label: string;
++  type: "rectangle" | "ellipse" | "diamond";
++  x: number;
++  y: number;
++  width: number;
++  height: number;
++  backgroundColor: string;
++  strokeColor: string;
++  fillStyle: "solid" | "hachure" | "cross-hatch";
++  opacity: number;
++  strokeWidth: number;
++  locked: boolean;
++  isDeleted: boolean;
++  groupIds: string[];
++};
++
++const CASES: { name: string; rows: Row[]; reference: string[]; expected: string[] }[] = [
++  {
++    "name": "approved decision 67ab8b2019c7",
++    "rows": [
++      {
++        "label": "R",
++        "type": "rectangle",
++        "x": 40,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "F",
++        "type": "rectangle",
++        "x": 180,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#e03131",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "S",
++        "type": "rectangle",
++        "x": 320,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#ffec99",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "T",
++        "type": "rectangle",
++        "x": 460,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "D",
++        "type": "rectangle",
++        "x": 600,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#ffec99",
++        "strokeColor": "#e03131",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      }
++    ],
++    "reference": [
++      "R"
++    ],
++    "expected": [
++      "R",
++      "T"
++    ]
++  },
++  {
++    "name": "baseline: identical shapes are all selected",
++    "rows": [
++      {
++        "label": "R",
++        "type": "rectangle",
++        "x": 40,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "R2",
++        "type": "rectangle",
++        "x": 180,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "R3",
++        "type": "rectangle",
++        "x": 320,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      }
++    ],
++    "reference": [
++      "R"
++    ],
++    "expected": [
++      "R",
++      "R2",
++      "R3"
++    ]
++  },
++  {
++    "name": "baseline: shapes differing in every style are not selected",
++    "rows": [
++      {
++        "label": "R",
++        "type": "rectangle",
++        "x": 40,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "Q",
++        "type": "rectangle",
++        "x": 180,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#ffec99",
++        "strokeColor": "#e03131",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "R2",
++        "type": "rectangle",
++        "x": 320,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "P",
++        "type": "rectangle",
++        "x": 460,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#b2f2bb",
++        "strokeColor": "#1971c2",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      }
++    ],
++    "reference": [
++      "R"
++    ],
++    "expected": [
++      "R",
++      "R2"
++    ]
++  },
++  {
++    "name": "baseline: locked, deleted, grouped and non-rectangle shapes are never selected",
++    "rows": [
++      {
++        "label": "R",
++        "type": "rectangle",
++        "x": 40,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "L",
++        "type": "rectangle",
++        "x": 180,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": true,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "X",
++        "type": "rectangle",
++        "x": 320,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": true,
++        "groupIds": []
++      },
++      {
++        "label": "G",
++        "type": "rectangle",
++        "x": 460,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": [
++          "g1"
++        ]
++      },
++      {
++        "label": "E",
++        "type": "ellipse",
++        "x": 600,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      }
++    ],
++    "reference": [
++      "R"
++    ],
++    "expected": [
++      "R"
++    ]
++  },
++  {
++    "name": "baseline: two selected shapes: selection unchanged",
++    "rows": [
++      {
++        "label": "R",
++        "type": "rectangle",
++        "x": 40,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "Q",
++        "type": "rectangle",
++        "x": 180,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#ffec99",
++        "strokeColor": "#e03131",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "R2",
++        "type": "rectangle",
++        "x": 320,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "P",
++        "type": "rectangle",
++        "x": 460,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#b2f2bb",
++        "strokeColor": "#1971c2",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      }
++    ],
++    "reference": [
++      "R",
++      "R2"
++    ],
++    "expected": [
++      "R",
++      "R2"
++    ]
++  }
++];
++
++const selectedIds = () =>
++  new Set(
++    Object.entries(h.state.selectedElementIds)
++      .filter(([, selected]) => selected)
++      .map(([id]) => id),
++  );
++
++const build = (rows: Row[]) => {
++  const elements = rows.map(({ label, ...props }) => API.createElement(props));
++  API.setElements(elements);
++  const byLabel = new Map(rows.map((row, i) => [row.label, elements[i]!]));
++  return { elements, byLabel };
++};
++
++const snapshot = () =>
++  h.elements.map((el) => [
++    el.id,
++    el.x,
++    el.y,
++    el.width,
++    el.height,
++    el.angle,
++    el.backgroundColor,
++    el.strokeColor,
++    el.fillStyle,
++    el.opacity,
++  ]);
++
++describe("select similar", () => {
++  beforeEach(async () => {
++    localStorage.clear();
++    reseed(7);
++    await render(<Excalidraw />);
++  });
++
++  for (const c of CASES) {
++    it(c.name, () => {
++      const { byLabel } = build(c.rows);
++      API.setSelectedElements(c.reference.map((label) => byLabel.get(label)!));
++      const before = snapshot();
++      act(() => {
++        h.app.actionManager.executeAction(actionSelectSimilar);
++      });
++      expect(selectedIds()).toEqual(
++        new Set(c.expected.map((label) => byLabel.get(label)!.id)),
++      );
++      // Selection only: geometry, colors and document order are unchanged.
++      expect(snapshot()).toEqual(before);
++    });
++  }
++
++  it("keeps Select all and its shortcut", () => {
++    const { elements } = build(CASES[0]!.rows.filter((row) => !row.isDeleted && !row.locked));
++    API.setSelectedElements([elements[0]!]);
++    act(() => {
++      h.app.actionManager.executeAction(actionSelectAll);
++    });
++    expect(selectedIds().size).toBe(elements.length);
++    expect(h.app.actionManager.actions.selectAll.keyTest).toBeDefined();
++  });
++});

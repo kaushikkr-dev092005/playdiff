@@ -1,0 +1,91 @@
+{
+  "schema": "playdiff.decision/1",
+  "id": "462fdbcb3248a44da91f343b05e98e10bb80e674933b3f4309e1a30dbf735d4b",
+  "createdAt": "2026-12-15T00:00:00.000Z",
+  "testHash": null,
+  "revision": 1,
+  "supersedes": null,
+  "adapter": {
+    "id": "calendar",
+    "version": "calendar@1.0.0"
+  },
+  "requirement": "Move this and all future meetings one hour later.",
+  "initial": {
+    "title": "Race debrief",
+    "occurrences": [
+      {
+        "id": "occ-1",
+        "seriesStart": 29943900,
+        "start": 29943900,
+        "durationMin": 45
+      },
+      {
+        "id": "occ-2",
+        "seriesStart": 29953980,
+        "start": 29953980,
+        "durationMin": 45
+      },
+      {
+        "id": "occ-3",
+        "seriesStart": 29964060,
+        "start": 29964060,
+        "durationMin": 45
+      }
+    ]
+  },
+  "actions": [
+    {
+      "type": "reschedule",
+      "actor": "You",
+      "id": "occ-3",
+      "start": 29964180
+    },
+    {
+      "type": "shiftFromHere",
+      "actor": "You",
+      "id": "occ-2",
+      "deltaMin": 60
+    }
+  ],
+  "assertions": [
+    {
+      "path": "occ-1.start",
+      "expected": 29943900
+    },
+    {
+      "path": "occ-2.start",
+      "expected": 29954040
+    },
+    {
+      "path": "occ-3.start",
+      "expected": 29964180
+    }
+  ],
+  "choice": {
+    "kind": "neither",
+    "candidateId": null
+  },
+  "candidates": [],
+  "selected": null,
+  "rule": {
+    "id": "keep-exceptions",
+    "text": "Meetings moved by hand keep their time."
+  },
+  "provenance": {
+    "mode": "local",
+    "source": "local-search",
+    "requestedModel": null,
+    "returnedModel": null,
+    "generationMs": null,
+    "note": "Local policy search"
+  },
+  "baseFiles": {
+    "package.json": "0a886013fc91aa737dd042c40dc3313b97c707a900fa4da3c8461a9962460a74",
+    "package-lock.json": "fb90abcc965ef1461567a1935b2ffd17b588e54073a72ac30f373a231ab435de",
+    "tsconfig.json": "cbb2138764472463c7180fc0b6b34d7bfe4bf135d682553995973a9d83d98c07",
+    "src/types.ts": "ab8295a6f0a83fc1893a07da4e162d3c43a1008660529861f5540e2c36a043a0",
+    "src/series.ts": "933a1937d5be5a813b1755de766a756ae2132e533d2bf5f0c6f8cc65f36c133c",
+    "src/rule.ts": "9f833c2d28445f71e1059868c9c4d05967894e21a3dbf7c19214d1f2474dc0ff",
+    "tests/baseline.test.ts": "9c8ce80d3e9de47e3f0463f6a8314acc934e5d9f862c04c1978c5e66dae36d4b"
+  }
+}

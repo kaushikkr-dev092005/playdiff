@@ -1,0 +1,179 @@
+{
+  "ok": true,
+  "decision": "b8983a8ca8e0877359466fdbaf38b4759539731045e08b18525168f9a2a27eed",
+  "testPath": "tests/playdiff/decision-b8983a8ca8e0.test.ts",
+  "testHash": "e80fe8fc4620dc4fe486843e726db5fb6a24df1f3fc96e128bd6be33ff187fb4",
+  "patchHash": "e2a168959e592d26d6fb2fa13cfafcb084b0931bf8f579a86f1e4584e0051233",
+  "policyHash": "e8cf1dc620cd565fc4f57a2ad519ffa433871315309cdd508535bfe65b570866",
+  "proposalSearch": {
+    "tried": 29,
+    "size": 5,
+    "ms": 15
+  },
+  "steps": [
+    {
+      "name": "git apply --check + apply (test only)",
+      "expect": "pass",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "name": "red before repair: base Undo (Version A) + new test",
+      "expect": "fail-assertion",
+      "ok": true,
+      "detail": " ✓ tests/baseline.test.ts > single-user undo baseline > undoes a move 4ms\n ✓ tests/baseline.test.ts > single-user undo baseline > undoes only the latest of two edits 1ms\n ✓ tests/baseline.test.ts > single-user undo baseline > does nothing when there is nothing to undo 0ms\n × tests/playdiff/decision-b8983a8ca8e0.test.ts > PlayDiff decision b8983a8ca8e0 (revision 1) > keeps the approved result after Undo 13ms\n   → car-07 position: expected { x: 540, y: 200 } to deeply equal { x: 180, y: 200 }\n Test Files  1 failed | 1 passed (2)\n      Tests  1 failed | 3 passed (4)\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n FAIL  tests/playdiff/decision-b8983a8ca8e0.test.ts > PlayDiff decision b8983a8ca8e0 (revision 1) > keeps the approved result after Undo\nAssertionError: car-07 position: expected { x: 540, y: 200 } to deeply equal { x: 180, y: 200 }\n- Expected\n+ Received",
+      "ms": 2623
+    },
+    {
+      "name": "git apply --check + apply (full patch)",
+      "expect": "pass",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "name": "green after repair: typecheck + all tests with Version C",
+      "expect": "pass",
+      "ok": true,
+      "detail": " ✓ tests/playdiff/decision-b8983a8ca8e0.test.ts > PlayDiff decision b8983a8ca8e0 (revision 1) > keeps the approved result after Undo 4ms\n ✓ tests/baseline.test.ts > single-user undo baseline > undoes a move 4ms\n ✓ tests/baseline.test.ts > single-user undo baseline > undoes only the latest of two edits 1ms\n ✓ tests/baseline.test.ts > single-user undo baseline > does nothing when there is nothing to undo 0ms\n Test Files  2 passed (2)\n      Tests  4 passed (4)",
+      "ms": 2467
+    },
+    {
+      "name": "red on intentional revert: undo.ts restored to base, test kept",
+      "expect": "fail-assertion",
+      "ok": true,
+      "detail": " ✓ tests/baseline.test.ts > single-user undo baseline > undoes a move 4ms\n ✓ tests/baseline.test.ts > single-user undo baseline > undoes only the latest of two edits 1ms\n ✓ tests/baseline.test.ts > single-user undo baseline > does nothing when there is nothing to undo 1ms\n × tests/playdiff/decision-b8983a8ca8e0.test.ts > PlayDiff decision b8983a8ca8e0 (revision 1) > keeps the approved result after Undo 16ms\n   → car-07 position: expected { x: 540, y: 200 } to deeply equal { x: 180, y: 200 }\n Test Files  1 failed | 1 passed (2)\n      Tests  1 failed | 3 passed (4)\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n FAIL  tests/playdiff/decision-b8983a8ca8e0.test.ts > PlayDiff decision b8983a8ca8e0 (revision 1) > keeps the approved result after Undo\nAssertionError: car-07 position: expected { x: 540, y: 200 } to deeply equal { x: 180, y: 200 }\n- Expected\n+ Received",
+      "ms": 2610
+    },
+    {
+      "name": "red with Version B swapped in, test kept",
+      "expect": "fail-assertion",
+      "ok": true,
+      "detail": " ✓ tests/baseline.test.ts > single-user undo baseline > undoes a move 7ms\n ✓ tests/baseline.test.ts > single-user undo baseline > undoes only the latest of two edits 1ms\n ✓ tests/baseline.test.ts > single-user undo baseline > does nothing when there is nothing to undo 1ms\n × tests/playdiff/decision-b8983a8ca8e0.test.ts > PlayDiff decision b8983a8ca8e0 (revision 1) > keeps the approved result after Undo 19ms\n   → car-07 paint: expected 'blue' to deeply equal 'orange'\n Test Files  1 failed | 1 passed (2)\n      Tests  1 failed | 3 passed (4)\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n FAIL  tests/playdiff/decision-b8983a8ca8e0.test.ts > PlayDiff decision b8983a8ca8e0 (revision 1) > keeps the approved result after Undo\nAssertionError: car-07 paint: expected 'blue' to deeply equal 'orange'\nExpected: \"orange\"\nReceived: \"blue\"",
+      "ms": 2538
+    },
+    {
+      "name": "Keep A: patch adds only the test",
+      "expect": "pass",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "name": "Keep A: locked test passes on the unchanged base",
+      "expect": "pass",
+      "ok": true,
+      "detail": " ✓ tests/baseline.test.ts > single-user undo baseline > undoes a move 6ms\n ✓ tests/baseline.test.ts > single-user undo baseline > undoes only the latest of two edits 1ms\n ✓ tests/baseline.test.ts > single-user undo baseline > does nothing when there is nothing to undo 1ms\n ✓ tests/playdiff/decision-0f0dbfcb36c5.test.ts > PlayDiff decision 0f0dbfcb36c5 (revision 1) > keeps the approved result after Undo 7ms\n Test Files  2 passed (2)\n      Tests  4 passed (4)",
+      "ms": 2660
+    },
+    {
+      "name": "Keep A: swapping in Version B breaks the locked test",
+      "expect": "fail-assertion",
+      "ok": true,
+      "detail": " ✓ tests/baseline.test.ts > single-user undo baseline > undoes a move 4ms\n ✓ tests/baseline.test.ts > single-user undo baseline > undoes only the latest of two edits 1ms\n ✓ tests/baseline.test.ts > single-user undo baseline > does nothing when there is nothing to undo 1ms\n × tests/playdiff/decision-0f0dbfcb36c5.test.ts > PlayDiff decision 0f0dbfcb36c5 (revision 1) > keeps the approved result after Undo 18ms\n   → car-07 position: expected { x: 180, y: 200 } to deeply equal { x: 540, y: 200 }\n Test Files  1 failed | 1 passed (2)\n      Tests  1 failed | 3 passed (4)\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n FAIL  tests/playdiff/decision-0f0dbfcb36c5.test.ts > PlayDiff decision 0f0dbfcb36c5 (revision 1) > keeps the approved result after Undo\nAssertionError: car-07 position: expected { x: 180, y: 200 } to deeply equal { x: 540, y: 200 }\n- Expected\n+ Received",
+      "ms": 2676
+    },
+    {
+      "name": "cart: apply test only",
+      "expect": "pass",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "name": "cart: red before repair",
+      "expect": "fail-assertion",
+      "ok": true,
+      "detail": " ✓ tests/baseline.test.ts > no tax: the discount simply comes off 3ms\n ✓ tests/baseline.test.ts > no discount: tax on the subtotal 0ms\n × tests/playdiff/decision-0515609e0aa2.test.ts > decision 0515609e0aa2: Apply the discount and calculate tax. 13ms\n   → discount: expected 1000 to be 1100 // Object.is equality\n Test Files  1 failed | 1 passed (2)\n      Tests  1 failed | 2 passed (3)\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n FAIL  tests/playdiff/decision-0515609e0aa2.test.ts > decision 0515609e0aa2: Apply the discount and calculate tax.\nAssertionError: discount: expected 1000 to be 1100 // Object.is equality\n- Expected\n+ Received",
+      "ms": 2367
+    },
+    {
+      "name": "cart: apply full patch",
+      "expect": "pass",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "name": "cart: green after repair",
+      "expect": "pass",
+      "ok": true,
+      "detail": " ✓ tests/playdiff/decision-0515609e0aa2.test.ts > decision 0515609e0aa2: Apply the discount and calculate tax. 8ms\n ✓ tests/baseline.test.ts > no tax: the discount simply comes off 6ms\n ✓ tests/baseline.test.ts > no discount: tax on the subtotal 1ms\n Test Files  2 passed (2)\n      Tests  3 passed (3)",
+      "ms": 2523
+    },
+    {
+      "name": "cart: red on intentional revert",
+      "expect": "fail-assertion",
+      "ok": true,
+      "detail": " ✓ tests/baseline.test.ts > no tax: the discount simply comes off 3ms\n ✓ tests/baseline.test.ts > no discount: tax on the subtotal 0ms\n × tests/playdiff/decision-0515609e0aa2.test.ts > decision 0515609e0aa2: Apply the discount and calculate tax. 14ms\n   → discount: expected 1000 to be 1100 // Object.is equality\n Test Files  1 failed | 1 passed (2)\n      Tests  1 failed | 2 passed (3)\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n FAIL  tests/playdiff/decision-0515609e0aa2.test.ts > decision 0515609e0aa2: Apply the discount and calculate tax.\nAssertionError: discount: expected 1000 to be 1100 // Object.is equality\n- Expected\n+ Received",
+      "ms": 2438
+    },
+    {
+      "name": "calendar: apply test only",
+      "expect": "pass",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "name": "calendar: red before repair",
+      "expect": "fail-assertion",
+      "ok": true,
+      "detail": " ✓ tests/baseline.test.ts > moves this and later meetings, never earlier ones 4ms\n × tests/playdiff/decision-462fdbcb3248.test.ts > decision 462fdbcb3248: Move this and all future meetings one hour later. 13ms\n   → occ-3.start: expected 29964240 to be 29964180 // Object.is equality\n Test Files  1 failed | 1 passed (2)\n      Tests  1 failed | 1 passed (2)\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n FAIL  tests/playdiff/decision-462fdbcb3248.test.ts > decision 462fdbcb3248: Move this and all future meetings one hour later.\nAssertionError: occ-3.start: expected 29964240 to be 29964180 // Object.is equality\n- Expected\n+ Received",
+      "ms": 2494
+    },
+    {
+      "name": "calendar: apply full patch",
+      "expect": "pass",
+      "ok": true,
+      "detail": "",
+      "ms": 0
+    },
+    {
+      "name": "calendar: green after repair",
+      "expect": "pass",
+      "ok": true,
+      "detail": " ✓ tests/playdiff/decision-462fdbcb3248.test.ts > decision 462fdbcb3248: Move this and all future meetings one hour later. 3ms\n ✓ tests/baseline.test.ts > moves this and later meetings, never earlier ones 4ms\n Test Files  2 passed (2)\n      Tests  2 passed (2)",
+      "ms": 2694
+    },
+    {
+      "name": "calendar: red on intentional revert",
+      "expect": "fail-assertion",
+      "ok": true,
+      "detail": " ✓ tests/baseline.test.ts > moves this and later meetings, never earlier ones 7ms\n × tests/playdiff/decision-462fdbcb3248.test.ts > decision 462fdbcb3248: Move this and all future meetings one hour later. 20ms\n   → occ-3.start: expected 29964240 to be 29964180 // Object.is equality\n Test Files  1 failed | 1 passed (2)\n      Tests  1 failed | 1 passed (2)\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n FAIL  tests/playdiff/decision-462fdbcb3248.test.ts > decision 462fdbcb3248: Move this and all future meetings one hour later.\nAssertionError: occ-3.start: expected 29964240 to be 29964180 // Object.is equality\n- Expected\n+ Received",
+      "ms": 2503
+    },
+    {
+      "name": "exported code has no PlayDiff UI or Fireworks dependency",
+      "expect": "pass",
+      "ok": true,
+      "detail": "clean",
+      "ms": 0
+    },
+    {
+      "name": "test is reproducible (same hash on regeneration)",
+      "expect": "pass",
+      "ok": true,
+      "detail": "e80fe8fc4620dc4fe486843e726db5fb6a24df1f3fc96e128bd6be33ff187fb4",
+      "ms": 0
+    }
+  ],
+  "keepA": {
+    "changesUndo": false
+  },
+  "cart": {
+    "decision": "0515609e0aa22a0141abc3f9159c96707c3535956936831960902e2bc98a6431",
+    "test": "tests/playdiff/decision-0515609e0aa2.test.ts",
+    "testHash": "845c2f481870d37258dc9c6f99cb1f33f3c1989b36f91b1017d3b2b1ed19081d",
+    "patchHash": "6bd8a97caece47774eea0a8dac7c759ceabaa58ae3137c4f572ce9e6fd51a447"
+  },
+  "calendar": {
+    "decision": "462fdbcb3248a44da91f343b05e98e10bb80e674933b3f4309e1a30dbf735d4b",
+    "test": "tests/playdiff/decision-462fdbcb3248.test.ts",
+    "testHash": "9312861e086d88098b87edf37869781cf9a5b218e869c5d421a0e8aff33bf22d",
+    "patchHash": "7e939c2a76e61ba2f26be88cfbaa6690cd3c01aab1b641b07ede2c264e0036d2"
+  },
+  "node": "v26.14.0",
+  "platform": "win32"
+}

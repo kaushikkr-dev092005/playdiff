@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-15T08:33:01.840Z",
+  "url": "http://localhost:3417/",
+  "worktreeHead": "3eeb6026bc7f25884491fbadc1941aaffe0ed104",
+  "ok": true,
+  "observed": {
+    "registered": true,
+    "ids": [
+      "shape-r-rfrq6c",
+      "shape-f-wfjdwx",
+      "shape-s-redsft",
+      "shape-t-wlsl6h",
+      "shape-d-6yk2oe"
+    ],
+    "selected": [
+      "R",
+      "T"
+    ]
+  },
+  "pageErrors": []
+}

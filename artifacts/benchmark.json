@@ -1,0 +1,142 @@
+{
+  "experiment": "pitlane-undo-finite",
+  "adapter": "pitlane@1.0.0",
+  "seed": 1,
+  "exhaustive": {
+    "config": {
+      "mode": "exhaustive",
+      "maxEdits": 4,
+      "maxProbes": 1,
+      "probeTerminal": true,
+      "nodeCap": 100000,
+      "timeBudgetMs": 60000,
+      "prune": false,
+      "recordAll": true
+    },
+    "nodes": 650,
+    "editNodes": 340,
+    "probeNodes": 310,
+    "cutShort": null,
+    "table": [
+      {
+        "edits": 1,
+        "solo": 2,
+        "twoActor": 0,
+        "abDiffer": 0,
+        "allDistinct": 0
+      },
+      {
+        "edits": 2,
+        "solo": 4,
+        "twoActor": 8,
+        "abDiffer": 4,
+        "allDistinct": 2
+      },
+      {
+        "edits": 3,
+        "solo": 8,
+        "twoActor": 48,
+        "abDiffer": 20,
+        "allDistinct": 10
+      },
+      {
+        "edits": 4,
+        "solo": 16,
+        "twoActor": 224,
+        "abDiffer": 96,
+        "allDistinct": 48
+      }
+    ],
+    "total": {
+      "edits": 0,
+      "solo": 30,
+      "twoActor": 280,
+      "abDiffer": 120,
+      "allDistinct": 60
+    },
+    "elapsedMs": 128.11,
+    "hash": "4d250d0974910b612b6b036830944ff79e69dd281717d7c75b49c6da3b9d7490"
+  },
+  "shortest": {
+    "candidates": [
+      "A",
+      "B"
+    ],
+    "explored": 98,
+    "editNodes": 84,
+    "probeNodes": 14,
+    "firstSeparatingDepth": 3,
+    "witnessesAtDepth": 4,
+    "shortestProven": true,
+    "cutShort": null,
+    "witness": {
+      "actions": [
+        {
+          "type": "setPosition",
+          "actor": "You",
+          "objectId": "car-07",
+          "value": {
+            "x": 540,
+            "y": 200
+          }
+        },
+        {
+          "type": "setPosition",
+          "actor": "Mira",
+          "objectId": "car-07",
+          "value": {
+            "x": 180,
+            "y": 200
+          }
+        },
+        {
+          "type": "undo",
+          "actor": "You"
+        }
+      ],
+      "described": [
+        "You move car 07 to right",
+        "Mira moves car 07 to left",
+        "You press Undo"
+      ],
+      "entropyBits": 1,
+      "outcomes": [
+        {
+          "candidates": [
+            "A"
+          ],
+          "observed": {
+            "objects": [
+              {
+                "id": "car-07",
+                "position": {
+                  "x": 540,
+                  "y": 200
+                },
+                "paint": "blue"
+              }
+            ]
+          }
+        },
+        {
+          "candidates": [
+            "B"
+          ],
+          "observed": {
+            "objects": [
+              {
+                "id": "car-07",
+                "position": {
+                  "x": 180,
+                  "y": 200
+                },
+                "paint": "blue"
+              }
+            ]
+          }
+        }
+      ],
+      "verifiedFromScratch": true
+    }
+  }
+}

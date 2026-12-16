@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-15T08:42:30.702Z",
+  "base": "3eeb6026bc7f25884491fbadc1941aaffe0ed104",
+  "ok": true,
+  "steps": [
+    {
+      "step": "A + test",
+      "expected": "fail-assertion",
+      "got": "fail-assertion (5 passed, 1 failed)",
+      "ok": true
+    },
+    {
+      "step": "B + test",
+      "expected": "fail-assertion",
+      "got": "fail-assertion (5 passed, 1 failed)",
+      "ok": true
+    },
+    {
+      "step": "final.patch",
+      "expected": "pass",
+      "got": "pass (6 passed, 0 failed)",
+      "ok": true
+    },
+    {
+      "step": "final.patch, rule reverted to A",
+      "expected": "fail-assertion",
+      "got": "fail-assertion (5 passed, 1 failed)",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schema": "playdiff.decision/1",
+  "id": "b8983a8ca8e0877359466fdbaf38b4759539731045e08b18525168f9a2a27eed",
+  "createdAt": "2026-12-15T00:00:00.000Z",
+  "testHash": null,
+  "revision": 1,
+  "supersedes": null,
+  "adapter": {
+    "id": "pitlane",
+    "version": "pitlane@1.0.0"
+  },
+  "requirement": "Add Undo to my shared design board.",
+  "initial": {
+    "base": [
+      {
+        "id": "car-07",
+        "label": "07",
+        "position": {
+          "x": 180,
+          "y": 200
+        },
+        "paint": "blue"
+      }
+    ],
+    "objects": [
+      {
+        "id": "car-07",
+        "label": "07",
+        "position": {
+          "x": 180,
+          "y": 200
+        },
+        "paint": "blue"
+      }
+    ],
+    "history": [],
+    "nextSeq": 1,
+    "undos": 0
+  },
+  "actions": [
+    {
+      "type": "setPosition",
+      "actor": "You",
+      "objectId": "car-07",
+      "value": {
+        "x": 540,
+        "y": 200
+      }
+    },
+    {
+      "type": "setPaint",
+      "actor": "Mira",
+      "objectId": "car-07",
+      "value": "orange"
+    },
+    {
+      "type": "undo",
+      "actor": "You"
+    }
+  ],
+  "assertions": [
+    {
+      "path": "car-07.position",
+      "expected": {
+        "x": 180,
+        "y": 200
+      }
+    },
+    {
+      "path": "car-07.paint",
+      "expected": "orange"
+    }
+  ],
+  "choice": {
+    "kind": "neither",
+    "candidateId": null
+  },
+  "candidates": [
+    {
+      "id": "A",
+      "label": "Version A",
+      "hash": "1a6dd954ea9dc500c28c2bbaad8e86f3495fbab54a6fe6c3c3201df749394c6d",
+      "assumption": "Undo reverts the latest edit on the board, whoever made it."
+    },
+    {
+      "id": "B",
+      "label": "Version B",
+      "hash": "2d8f1a950037c1d1ad8b539d68dce69dd9bb9d2b3d94ba6e9a1d69ad1d837847",
+      "assumption": "Undo restores the board to how it was just before my latest edit."
+    }
+  ],
+  "selected": null,
+  "rule": null,
+  "provenance": {
+    "mode": "local",
+    "source": "local-search",
+    "requestedModel": null,
+    "returnedModel": null,
+    "generationMs": null,
+    "note": "Local policy search"
+  },
+  "baseFiles": {
+    "package.json": "85a1e828190467f3e680bdaa13e92dbb2c8fc385a01c9a177dd8896cc3b8aecd",
+    "package-lock.json": "d3db8e05a062899caff1ca38af4fba876037e89847d837f59d64e536cb3a46ab",
+    "tsconfig.json": "cbb2138764472463c7180fc0b6b34d7bfe4bf135d682553995973a9d83d98c07",
+    "src/types.ts": "1afd331c27a14c07c72ac593429239e8d07a2d8a27472c460f8efdea47ddcf5f",
+    "src/board.ts": "d77d665f3394433ccaf008c4e489469a0cce9773e605fc6bb088f485e89c3032",
+    "src/undo.ts": "85b3f93475eb9f4f8aca02c1e22cec491200d34e989437298111f95f6e798a2d",
+    "tests/baseline.test.ts": "bca25173fd00d94aff6fdf60163a5e4dba3627cefe556173fcc661a8963dded1"
+  }
+}

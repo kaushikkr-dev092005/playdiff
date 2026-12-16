@@ -1,0 +1,42 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify:offline
+        env:
+          FIREWORKS_API_KEY: ""
+
+  excalidraw:
+    # Reproduces the exported Excalidraw result at the pinned upstream revision.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci
+      - name: Clone pinned upstream
+        run: |
+          git clone --filter=blob:none https://github.com/excalidraw/excalidraw.git .work/excalidraw
+          git -C .work/excalidraw checkout 3eeb6026bc7f25884491fbadc1941aaffe0ed104
+      - name: Warm pnpm store (online install once)
+        run: cd .work/excalidraw && npx --yes pnpm@11.28.12 install --frozen-lockfile --ignore-scripts
+      - name: Verify exported artifacts (fail -> fail -> pass -> fail)
+        run: npx tsx integrations/excalidraw/verify.ts artifacts/excalidraw
+        env:
+          FIREWORKS_API_KEY: ""

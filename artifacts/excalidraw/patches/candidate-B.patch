@@ -1,0 +1,140 @@
+diff --git a/packages/excalidraw/actions/actionSelectSimilar.ts b/packages/excalidraw/actions/actionSelectSimilar.ts
+new file mode 100644
+index 00000000..0e1e5a1c
+--- /dev/null
++++ b/packages/excalidraw/actions/actionSelectSimilar.ts
+@@ -0,0 +1,81 @@
++import { getNonDeletedElements } from "@excalidraw/element";
++
++import { CaptureUpdateAction } from "@excalidraw/history";
++
++import type { ExcalidrawElement } from "@excalidraw/element/types";
++
++import { selectGroupsForSelectedElements } from "../components/App.selection";
++
++import { selectAllIcon } from "../components/icons";
++
++import { register } from "./register";
++import { isSimilarElement } from "./selectSimilarRule";
++
++/**
++ * Shapes this first version of "Select similar" supports: ungrouped,
++ * unlocked, non-deleted rectangles with a solid, fully opaque fill.
++ */
++export const isSelectSimilarCandidate = (element: ExcalidrawElement) =>
++  !element.isDeleted &&
++  !element.locked &&
++  element.type === "rectangle" &&
++  element.groupIds.length === 0 &&
++  element.fillStyle === "solid" &&
++  element.opacity === 100;
++
++const getReference = (
++  elements: readonly ExcalidrawElement[],
++  selectedElementIds: Readonly<{ [id: string]: true }>,
++) => {
++  const selected = elements.filter(
++    (element) => !element.isDeleted && selectedElementIds[element.id],
++  );
++  const [reference] = selected;
++  return selected.length === 1 && reference && isSelectSimilarCandidate(reference)
++    ? reference
++    : null;
++};
++
++export const actionSelectSimilar = register({
++  name: "selectSimilar",
++  label: "labels.selectSimilar",
++  icon: selectAllIcon,
++  trackEvent: { category: "canvas" },
++  viewMode: false,
++  predicate: (elements, appState) =>
++    getReference(elements, appState.selectedElementIds) !== null,
++  perform: (elements, appState, value, app) => {
++    const reference = getReference(elements, appState.selectedElementIds);
++    if (!reference || appState.selectedLinearElement?.isEditing) {
++      return false;
++    }
++
++    const selectedElementIds = elements
++      .filter(
++        (element) =>
++          isSelectSimilarCandidate(element) &&
++          (element.id === reference.id || isSimilarElement(element, reference)),
++      )
++      .reduce((map: Record<ExcalidrawElement["id"], true>, element) => {
++        map[element.id] = true;
++        return map;
++      }, {});
++
++    return {
++      appState: {
++        ...appState,
++        ...selectGroupsForSelectedElements(
++          {
++            editingGroupId: null,
++            selectedElementIds,
++          },
++          getNonDeletedElements(elements),
++          appState,
++          app,
++        ),
++        selectedLinearElement: null,
++      },
++      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
++    };
++  },
++});
+diff --git a/packages/excalidraw/actions/index.ts b/packages/excalidraw/actions/index.ts
+index 60244885..3d6f8d51 100644
+--- a/packages/excalidraw/actions/index.ts
++++ b/packages/excalidraw/actions/index.ts
+@@ -6,6 +6,7 @@ export {
+   actionSendToBack,
+ } from "./actionZindex";
+ export { actionSelectAll } from "./actionSelectAll";
++export { actionSelectSimilar } from "./actionSelectSimilar";
+ export { actionDuplicateSelection } from "./actionDuplicateSelection";
+ export {
+   actionChangeStrokeColor,
+diff --git a/packages/excalidraw/actions/selectSimilarRule.ts b/packages/excalidraw/actions/selectSimilarRule.ts
+new file mode 100644
+index 00000000..72a0e49c
+--- /dev/null
++++ b/packages/excalidraw/actions/selectSimilarRule.ts
+@@ -0,0 +1,11 @@
++import type { ExcalidrawElement } from "@excalidraw/element/types";
++
++// Which shapes count as "similar" to the selected reference shape.
++// Rule: select(where: sameAs(field: "strokeColor"))
++export const isSimilarElement = (
++  element: ExcalidrawElement,
++  reference: ExcalidrawElement,
++): boolean => {
++  const matches: (element: ExcalidrawElement) => boolean = (it1) => it1["strokeColor"] === reference["strokeColor"];
++  return matches(element) === true;
++};
+diff --git a/packages/excalidraw/actions/types.ts b/packages/excalidraw/actions/types.ts
+index 75c4759d..0dae0d07 100644
+--- a/packages/excalidraw/actions/types.ts
++++ b/packages/excalidraw/actions/types.ts
+@@ -56,6 +56,7 @@ export type ActionName =
+   | "bringToFront"
+   | "copyStyles"
+   | "selectAll"
++  | "selectSimilar"
+   | "pasteStyles"
+   | "gridMode"
+   | "zenMode"
+diff --git a/packages/excalidraw/locales/en.json b/packages/excalidraw/locales/en.json
+index ef2ce34c..a37aa05a 100644
+--- a/packages/excalidraw/locales/en.json
++++ b/packages/excalidraw/locales/en.json
+@@ -13,6 +13,7 @@
+     "chartType_radar": "Radar chart",
+     "chartType_plaintext": "Plain text",
+     "selectAll": "Select all",
++    "selectSimilar": "Select similar",
+     "multiSelect": "Add element to selection",
+     "moveCanvas": "Move canvas",
+     "cut": "Cut",

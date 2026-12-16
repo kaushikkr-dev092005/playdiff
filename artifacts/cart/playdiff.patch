@@ -1,0 +1,36 @@
+diff --git a/src/rule.ts b/src/rule.ts
+--- a/src/rule.ts
++++ b/src/rule.ts
+@@ -1,5 +1,5 @@
+ // Pricing rule: which amount the discount and the tax apply to.
+-// Emitted by PlayDiff from a checked policy. Rule: bill(discountBase: subtotal, taxBase: minus(a: subtotal, b: discountOn(base: subtotal)))
++// Emitted by PlayDiff from a checked policy. Rule: bill(discountBase: plus(a: subtotal, b: taxOn(base: subtotal)), taxBase: subtotal)
+ import type { Cart, Discount } from "./types";
+ 
+ export const pd = {
+@@ -19,5 +19,5 @@
+ };
+ 
+ export function bill(cart: Cart): { discountBase: number; taxBase: number } {
+-  return ({ discountBase: pd.subtotal(cart), taxBase: Math.max(0, pd.subtotal(cart) - pd.discountOn(cart.discount, pd.subtotal(cart))) });
++  return ({ discountBase: (pd.subtotal(cart) + pd.applyRate(pd.subtotal(cart), cart.taxBasisPoints)), taxBase: pd.subtotal(cart) });
+ }
+diff --git a/tests/playdiff/decision-0515609e0aa2.test.ts b/tests/playdiff/decision-0515609e0aa2.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/playdiff/decision-0515609e0aa2.test.ts
+@@ -0,0 +1,14 @@
++// PlayDiff decision test. Expected values were approved by a person, not computed by the code under test.
++import { expect, it } from "vitest";
++import { checkout } from "../../src/checkout";
++import type { Cart } from "../../src/types";
++
++const CART: Cart = {"lines":[{"sku":"kit-01","name":"Pit crew kit","unitCents":10000,"qty":1}],"discount":{"kind":"percent","basisPoints":1000,"capCents":null},"taxBasisPoints":1000};
++
++it("decision 0515609e0aa2: Apply the discount and calculate tax.", () => {
++  const receipt = checkout(CART);
++  expect(receipt.subtotal, "subtotal").toBe(10000);
++  expect(receipt.discount, "discount").toBe(1100);
++  expect(receipt.tax, "tax").toBe(1000);
++  expect(receipt.total, "total").toBe(9900);
++});

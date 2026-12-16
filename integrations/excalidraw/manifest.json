@@ -1,0 +1,47 @@
+{
+  "schema": "playdiff.integration/1",
+  "id": "excalidraw-select-similar",
+  "adapter": "excalidraw-select-similar@1.0.0",
+  "upstream": {
+    "name": "Excalidraw",
+    "url": "https://github.com/excalidraw/excalidraw",
+    "commit": "3eeb6026bc7f25884491fbadc1941aaffe0ed104",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2020 Excalidraw",
+    "packageManager": "pnpm@11.28.12",
+    "node": ">=22.13.0"
+  },
+  "feature": "Select shapes that look like this one (a separate \"Select similar\" action)",
+  "supported": "Exactly one selected, ungrouped, unlocked, non-deleted rectangle with a solid, fully opaque fill as reference; candidates in the same scope.",
+  "unsupported": [
+    "multiple or zero selected shapes (selection is left unchanged)",
+    "grouped, locked, deleted, non-rectangle, hachure/cross-hatch or translucent shapes",
+    "text, arrows, frames, images",
+    "menu entry, keyboard shortcut and command palette entry (not added in this experiment)"
+  ],
+  "selectors": {
+    "action": "h.app.actionManager.actions.selectSimilar",
+    "selection": "h.state.selectedElementIds",
+    "scene": "h.elements"
+  },
+  "insertionPoints": [
+    { "file": "packages/excalidraw/actions/types.ts", "after": "  | \"selectAll\"" },
+    { "file": "packages/excalidraw/actions/index.ts", "after": "export { actionSelectAll } from \"./actionSelectAll\";" },
+    { "file": "packages/excalidraw/locales/en.json", "after": "    \"selectAll\": \"Select all\"," }
+  ],
+  "editablePaths": [
+    "packages/excalidraw/actions/actionSelectSimilar.ts",
+    "packages/excalidraw/actions/selectSimilarRule.ts",
+    "packages/excalidraw/actions/types.ts",
+    "packages/excalidraw/actions/index.ts",
+    "packages/excalidraw/locales/en.json",
+    "packages/excalidraw/tests/selectSimilar.test.tsx"
+  ],
+  "approvedOperations": ["sameAs(backgroundColor|strokeColor|fillStyle|strokeWidth|opacity|type)", "and", "or", "not", "true"],
+  "commands": {
+    "install": ["pnpm", "install", "--frozen-lockfile", "--offline", "--ignore-scripts"],
+    "test": ["pnpm", "exec", "vitest", "run"],
+    "typecheck": ["pnpm", "test:typecheck"],
+    "suite": ["pnpm", "test:app", "--watch=false"]
+  }
+}

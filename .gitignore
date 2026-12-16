@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.work/
+artifacts/tmp/
+test-results/
+playwright-report/
+*.log
+.env
+.env.*
+!.env.example

@@ -1,0 +1,1406 @@
+{
+  "schema": "playdiff.evidence/1",
+  "integration": "excalidraw-select-similar",
+  "adapter": "excalidraw-select-similar@1.0.0",
+  "upstream": {
+    "url": "https://github.com/excalidraw/excalidraw",
+    "commit": "3eeb6026bc7f25884491fbadc1941aaffe0ed104",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2020 Excalidraw"
+  },
+  "startedAt": "2026-12-15T06:57:07.900Z",
+  "environment": {
+    "checkout": "C:\\Users\\1979j\\orca\\projects\\playdiff\\.work\\excalidraw",
+    "head": "3eeb6026bc7f25884491fbadc1941aaffe0ed104",
+    "pinned": "3eeb6026bc7f25884491fbadc1941aaffe0ed104",
+    "pinnedPresent": true,
+    "checkoutAtPin": true,
+    "checkoutDirty": true,
+    "dirtyEntries": [
+      "?? packages/excalidraw/tests/playdiff-spike.test.tsx"
+    ],
+    "testedBase": "clean pinned commit (fresh worktree); local changes in the checkout are not used",
+    "lockfileSha256": "b434726a7c6a0ab844c5d81a4e9e76d545259c9ad95378eb69c2a57759ebeb2a",
+    "packageManager": "pnpm@11.28.12",
+    "node": "v26.14.0"
+  },
+  "search": {
+    "config": {
+      "maxEdits": 3,
+      "maxProbes": 1,
+      "fills": [
+        "#a5d8ff",
+        "#ffec99"
+      ],
+      "strokes": [
+        "#1e1e1e",
+        "#e03131"
+      ]
+    },
+    "explored": 24,
+    "editNodes": 20,
+    "probeNodes": 4,
+    "firstSeparatingDepth": 2,
+    "shortestProven": true,
+    "witnesses": 2,
+    "minimal": {
+      "label": "minimal separating example (shortest)",
+      "actions": [
+        "You add a blue rectangle with a red outline",
+        "You run Select similar"
+      ],
+      "scene": [
+        {
+          "label": "R",
+          "type": "rectangle",
+          "x": 40,
+          "y": 80,
+          "width": 100,
+          "height": 70,
+          "backgroundColor": "#a5d8ff",
+          "strokeColor": "#1e1e1e",
+          "fillStyle": "solid",
+          "opacity": 100,
+          "strokeWidth": 2,
+          "locked": false,
+          "isDeleted": false,
+          "groupIds": []
+        },
+        {
+          "label": "B",
+          "type": "rectangle",
+          "x": 180,
+          "y": 80,
+          "width": 100,
+          "height": 70,
+          "backgroundColor": "#a5d8ff",
+          "strokeColor": "#e03131",
+          "fillStyle": "solid",
+          "opacity": 100,
+          "strokeWidth": 2,
+          "locked": false,
+          "isDeleted": false,
+          "groupIds": []
+        }
+      ],
+      "groups": [
+        {
+          "candidates": [
+            "A"
+          ],
+          "selected": [
+            "R",
+            "B"
+          ]
+        },
+        {
+          "candidates": [
+            "B"
+          ],
+          "selected": [
+            "R"
+          ]
+        }
+      ]
+    },
+    "richer": {
+      "label": "richer five-shape example (verified separately, not minimal)",
+      "scene": [
+        {
+          "label": "R",
+          "type": "rectangle",
+          "x": 40,
+          "y": 80,
+          "width": 100,
+          "height": 70,
+          "backgroundColor": "#a5d8ff",
+          "strokeColor": "#1e1e1e",
+          "fillStyle": "solid",
+          "opacity": 100,
+          "strokeWidth": 2,
+          "locked": false,
+          "isDeleted": false,
+          "groupIds": []
+        },
+        {
+          "label": "F",
+          "type": "rectangle",
+          "x": 180,
+          "y": 80,
+          "width": 100,
+          "height": 70,
+          "backgroundColor": "#a5d8ff",
+          "strokeColor": "#e03131",
+          "fillStyle": "solid",
+          "opacity": 100,
+          "strokeWidth": 2,
+          "locked": false,
+          "isDeleted": false,
+          "groupIds": []
+        },
+        {
+          "label": "S",
+          "type": "rectangle",
+          "x": 320,
+          "y": 80,
+          "width": 100,
+          "height": 70,
+          "backgroundColor": "#ffec99",
+          "strokeColor": "#1e1e1e",
+          "fillStyle": "solid",
+          "opacity": 100,
+          "strokeWidth": 2,
+          "locked": false,
+          "isDeleted": false,
+          "groupIds": []
+        },
+        {
+          "label": "T",
+          "type": "rectangle",
+          "x": 460,
+          "y": 80,
+          "width": 100,
+          "height": 70,
+          "backgroundColor": "#a5d8ff",
+          "strokeColor": "#1e1e1e",
+          "fillStyle": "solid",
+          "opacity": 100,
+          "strokeWidth": 2,
+          "locked": false,
+          "isDeleted": false,
+          "groupIds": []
+        },
+        {
+          "label": "D",
+          "type": "rectangle",
+          "x": 600,
+          "y": 80,
+          "width": 100,
+          "height": 70,
+          "backgroundColor": "#ffec99",
+          "strokeColor": "#e03131",
+          "fillStyle": "solid",
+          "opacity": 100,
+          "strokeWidth": 2,
+          "locked": false,
+          "isDeleted": false,
+          "groupIds": []
+        }
+      ],
+      "A": [
+        "R",
+        "F",
+        "T"
+      ],
+      "B": [
+        "R",
+        "S",
+        "T"
+      ],
+      "differ": true
+    }
+  },
+  "observedAB": {
+    "A": [
+      {
+        "scene": "minimal",
+        "predicted": [
+          "B",
+          "R"
+        ],
+        "compiled": [
+          "B",
+          "R"
+        ],
+        "native": [
+          "B",
+          "R"
+        ],
+        "nativeIds": [
+          "id0",
+          "id1"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "five-shapes",
+        "predicted": [
+          "F",
+          "R",
+          "T"
+        ],
+        "compiled": [
+          "F",
+          "R",
+          "T"
+        ],
+        "native": [
+          "F",
+          "R",
+          "T"
+        ],
+        "nativeIds": [
+          "id0",
+          "id1",
+          "id3"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "base-identical",
+        "predicted": [
+          "R",
+          "R2",
+          "R3"
+        ],
+        "compiled": [
+          "R",
+          "R2",
+          "R3"
+        ],
+        "native": [
+          "R",
+          "R2",
+          "R3"
+        ],
+        "nativeIds": [
+          "id0",
+          "id1",
+          "id2"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "base-distractors",
+        "predicted": [
+          "R",
+          "R2"
+        ],
+        "compiled": [
+          "R",
+          "R2"
+        ],
+        "native": [
+          "R",
+          "R2"
+        ],
+        "nativeIds": [
+          "id0",
+          "id2"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "base-restricted",
+        "predicted": [
+          "R"
+        ],
+        "compiled": [
+          "R"
+        ],
+        "native": [
+          "R"
+        ],
+        "nativeIds": [
+          "id0"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "base-unsupported",
+        "predicted": [
+          "R",
+          "R2"
+        ],
+        "compiled": [
+          "R",
+          "R2"
+        ],
+        "native": [
+          "R",
+          "R2"
+        ],
+        "nativeIds": [
+          "id0",
+          "id2"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: exact match only",
+        "predicted": [
+          "M",
+          "R"
+        ],
+        "compiled": [
+          "M",
+          "R"
+        ],
+        "native": [
+          "M",
+          "R"
+        ],
+        "nativeIds": [
+          "id0",
+          "id1"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: same fill only",
+        "predicted": [
+          "F",
+          "R"
+        ],
+        "compiled": [
+          "F",
+          "R"
+        ],
+        "native": [
+          "F",
+          "R"
+        ],
+        "nativeIds": [
+          "id0",
+          "id1"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: same outline only",
+        "predicted": [
+          "R"
+        ],
+        "compiled": [
+          "R"
+        ],
+        "native": [
+          "R"
+        ],
+        "nativeIds": [
+          "id0"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: neither matches",
+        "predicted": [
+          "R"
+        ],
+        "compiled": [
+          "R"
+        ],
+        "native": [
+          "R"
+        ],
+        "nativeIds": [
+          "id0"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: empty selection",
+        "predicted": [],
+        "compiled": [],
+        "native": [],
+        "nativeIds": [],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: locked and deleted twins",
+        "predicted": [
+          "M",
+          "R"
+        ],
+        "compiled": [
+          "M",
+          "R"
+        ],
+        "native": [
+          "M",
+          "R"
+        ],
+        "nativeIds": [
+          "id0",
+          "id3"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: shuffled order, duplicated match",
+        "predicted": [
+          "F",
+          "R",
+          "T",
+          "T2"
+        ],
+        "compiled": [
+          "F",
+          "R",
+          "T",
+          "T2"
+        ],
+        "native": [
+          "F",
+          "R",
+          "T",
+          "T2"
+        ],
+        "nativeIds": [
+          "id1",
+          "id2",
+          "id3",
+          "id4"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: different reference",
+        "predicted": [
+          "D",
+          "S"
+        ],
+        "compiled": [
+          "D",
+          "S"
+        ],
+        "native": [
+          "D",
+          "S"
+        ],
+        "nativeIds": [
+          "id2",
+          "id4"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      }
+    ],
+    "B": [
+      {
+        "scene": "minimal",
+        "predicted": [
+          "R"
+        ],
+        "compiled": [
+          "R"
+        ],
+        "native": [
+          "R"
+        ],
+        "nativeIds": [
+          "id0"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "five-shapes",
+        "predicted": [
+          "R",
+          "S",
+          "T"
+        ],
+        "compiled": [
+          "R",
+          "S",
+          "T"
+        ],
+        "native": [
+          "R",
+          "S",
+          "T"
+        ],
+        "nativeIds": [
+          "id0",
+          "id2",
+          "id3"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "base-identical",
+        "predicted": [
+          "R",
+          "R2",
+          "R3"
+        ],
+        "compiled": [
+          "R",
+          "R2",
+          "R3"
+        ],
+        "native": [
+          "R",
+          "R2",
+          "R3"
+        ],
+        "nativeIds": [
+          "id0",
+          "id1",
+          "id2"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "base-distractors",
+        "predicted": [
+          "R",
+          "R2"
+        ],
+        "compiled": [
+          "R",
+          "R2"
+        ],
+        "native": [
+          "R",
+          "R2"
+        ],
+        "nativeIds": [
+          "id0",
+          "id2"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "base-restricted",
+        "predicted": [
+          "R"
+        ],
+        "compiled": [
+          "R"
+        ],
+        "native": [
+          "R"
+        ],
+        "nativeIds": [
+          "id0"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "base-unsupported",
+        "predicted": [
+          "R",
+          "R2"
+        ],
+        "compiled": [
+          "R",
+          "R2"
+        ],
+        "native": [
+          "R",
+          "R2"
+        ],
+        "nativeIds": [
+          "id0",
+          "id2"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: exact match only",
+        "predicted": [
+          "M",
+          "R"
+        ],
+        "compiled": [
+          "M",
+          "R"
+        ],
+        "native": [
+          "M",
+          "R"
+        ],
+        "nativeIds": [
+          "id0",
+          "id1"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: same fill only",
+        "predicted": [
+          "R"
+        ],
+        "compiled": [
+          "R"
+        ],
+        "native": [
+          "R"
+        ],
+        "nativeIds": [
+          "id0"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: same outline only",
+        "predicted": [
+          "O",
+          "R"
+        ],
+        "compiled": [
+          "O",
+          "R"
+        ],
+        "native": [
+          "O",
+          "R"
+        ],
+        "nativeIds": [
+          "id0",
+          "id1"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: neither matches",
+        "predicted": [
+          "R"
+        ],
+        "compiled": [
+          "R"
+        ],
+        "native": [
+          "R"
+        ],
+        "nativeIds": [
+          "id0"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: empty selection",
+        "predicted": [],
+        "compiled": [],
+        "native": [],
+        "nativeIds": [],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: locked and deleted twins",
+        "predicted": [
+          "M",
+          "R"
+        ],
+        "compiled": [
+          "M",
+          "R"
+        ],
+        "native": [
+          "M",
+          "R"
+        ],
+        "nativeIds": [
+          "id0",
+          "id3"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: shuffled order, duplicated match",
+        "predicted": [
+          "R",
+          "S",
+          "T",
+          "T2"
+        ],
+        "compiled": [
+          "R",
+          "S",
+          "T",
+          "T2"
+        ],
+        "native": [
+          "R",
+          "S",
+          "T",
+          "T2"
+        ],
+        "nativeIds": [
+          "id1",
+          "id3",
+          "id4",
+          "id5"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      },
+      {
+        "scene": "heldout: different reference",
+        "predicted": [
+          "D",
+          "F"
+        ],
+        "compiled": [
+          "D",
+          "F"
+        ],
+        "native": [
+          "D",
+          "F"
+        ],
+        "nativeIds": [
+          "id1",
+          "id4"
+        ],
+        "orderUnchanged": true,
+        "registered": true,
+        "agree": true
+      }
+    ]
+  },
+  "decision": {
+    "id": "67ab8b2019c7403c0fe2d9baece777b0534420d6d789de347492ef0c3b1f8c2a",
+    "requirement": "Select shapes that look like this one.",
+    "approvedLabels": [
+      "R",
+      "T"
+    ],
+    "consistentRules": [
+      "Similar means the same fill AND the same outline."
+    ],
+    "confirmedRule": "Similar means the same fill AND the same outline.",
+    "source": "--approve flag (reference demonstration)"
+  },
+  "repair": {
+    "source": "Local policy search",
+    "program": {
+      "op": "select",
+      "where": {
+        "op": "and",
+        "args": [
+          {
+            "op": "sameAs",
+            "field": "backgroundColor"
+          },
+          {
+            "op": "sameAs",
+            "field": "strokeColor"
+          }
+        ]
+      }
+    },
+    "rendered": "select(where: and(sameAs(field: \"backgroundColor\"), sameAs(field: \"strokeColor\")))",
+    "hash": "09db1b47852b1b5d0262aa83cd1be08bde8afc9d647df19dcc65bc95ad9c8ade",
+    "tried": 43,
+    "alternativesAtSameSize": [],
+    "constraints": 5,
+    "candidatesBeforeRepair": [
+      {
+        "id": "A",
+        "pass": false
+      },
+      {
+        "id": "B",
+        "pass": false
+      }
+    ]
+  },
+  "heldOut": {
+    "withheldFromSynthesis": true,
+    "rule": "Similar means the same fill AND the same outline.",
+    "note": "Expectations from the confirmed rule.",
+    "rows": [
+      {
+        "name": "exact match only",
+        "expected": [
+          "R",
+          "M"
+        ],
+        "repair": true,
+        "A": true,
+        "B": true,
+        "impostor": false
+      },
+      {
+        "name": "same fill only",
+        "expected": [
+          "R"
+        ],
+        "repair": true,
+        "A": false,
+        "B": true,
+        "impostor": false
+      },
+      {
+        "name": "same outline only",
+        "expected": [
+          "R"
+        ],
+        "repair": true,
+        "A": true,
+        "B": false,
+        "impostor": false
+      },
+      {
+        "name": "neither matches",
+        "expected": [
+          "R"
+        ],
+        "repair": true,
+        "A": true,
+        "B": true,
+        "impostor": false
+      },
+      {
+        "name": "empty selection",
+        "expected": [],
+        "repair": true,
+        "A": true,
+        "B": true,
+        "impostor": true
+      },
+      {
+        "name": "locked and deleted twins",
+        "expected": [
+          "R",
+          "M"
+        ],
+        "repair": true,
+        "A": true,
+        "B": true,
+        "impostor": false
+      },
+      {
+        "name": "shuffled order, duplicated match",
+        "expected": [
+          "T",
+          "R",
+          "T2"
+        ],
+        "repair": true,
+        "A": false,
+        "B": false,
+        "impostor": false
+      },
+      {
+        "name": "different reference",
+        "expected": [
+          "D"
+        ],
+        "repair": true,
+        "A": false,
+        "B": false,
+        "impostor": false
+      }
+    ],
+    "negativeControl": {
+      "label": "Constant-ID impostor (negative control)",
+      "passesOriginalScene": true,
+      "failsHeldOut": 7
+    }
+  },
+  "observedRepair": [
+    {
+      "scene": "minimal",
+      "predicted": [
+        "R"
+      ],
+      "compiled": [
+        "R"
+      ],
+      "native": [
+        "R"
+      ],
+      "nativeIds": [
+        "id0"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "five-shapes",
+      "predicted": [
+        "R",
+        "T"
+      ],
+      "compiled": [
+        "R",
+        "T"
+      ],
+      "native": [
+        "R",
+        "T"
+      ],
+      "nativeIds": [
+        "id0",
+        "id3"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "base-identical",
+      "predicted": [
+        "R",
+        "R2",
+        "R3"
+      ],
+      "compiled": [
+        "R",
+        "R2",
+        "R3"
+      ],
+      "native": [
+        "R",
+        "R2",
+        "R3"
+      ],
+      "nativeIds": [
+        "id0",
+        "id1",
+        "id2"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "base-distractors",
+      "predicted": [
+        "R",
+        "R2"
+      ],
+      "compiled": [
+        "R",
+        "R2"
+      ],
+      "native": [
+        "R",
+        "R2"
+      ],
+      "nativeIds": [
+        "id0",
+        "id2"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "base-restricted",
+      "predicted": [
+        "R"
+      ],
+      "compiled": [
+        "R"
+      ],
+      "native": [
+        "R"
+      ],
+      "nativeIds": [
+        "id0"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "base-unsupported",
+      "predicted": [
+        "R",
+        "R2"
+      ],
+      "compiled": [
+        "R",
+        "R2"
+      ],
+      "native": [
+        "R",
+        "R2"
+      ],
+      "nativeIds": [
+        "id0",
+        "id2"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "heldout: exact match only",
+      "predicted": [
+        "M",
+        "R"
+      ],
+      "compiled": [
+        "M",
+        "R"
+      ],
+      "native": [
+        "M",
+        "R"
+      ],
+      "nativeIds": [
+        "id0",
+        "id1"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "heldout: same fill only",
+      "predicted": [
+        "R"
+      ],
+      "compiled": [
+        "R"
+      ],
+      "native": [
+        "R"
+      ],
+      "nativeIds": [
+        "id0"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "heldout: same outline only",
+      "predicted": [
+        "R"
+      ],
+      "compiled": [
+        "R"
+      ],
+      "native": [
+        "R"
+      ],
+      "nativeIds": [
+        "id0"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "heldout: neither matches",
+      "predicted": [
+        "R"
+      ],
+      "compiled": [
+        "R"
+      ],
+      "native": [
+        "R"
+      ],
+      "nativeIds": [
+        "id0"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "heldout: empty selection",
+      "predicted": [],
+      "compiled": [],
+      "native": [],
+      "nativeIds": [],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "heldout: locked and deleted twins",
+      "predicted": [
+        "M",
+        "R"
+      ],
+      "compiled": [
+        "M",
+        "R"
+      ],
+      "native": [
+        "M",
+        "R"
+      ],
+      "nativeIds": [
+        "id0",
+        "id3"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "heldout: shuffled order, duplicated match",
+      "predicted": [
+        "R",
+        "T",
+        "T2"
+      ],
+      "compiled": [
+        "R",
+        "T",
+        "T2"
+      ],
+      "native": [
+        "R",
+        "T",
+        "T2"
+      ],
+      "nativeIds": [
+        "id1",
+        "id3",
+        "id4"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    },
+    {
+      "scene": "heldout: different reference",
+      "predicted": [
+        "D"
+      ],
+      "compiled": [
+        "D"
+      ],
+      "native": [
+        "D"
+      ],
+      "nativeIds": [
+        "id4"
+      ],
+      "orderUnchanged": true,
+      "registered": true,
+      "agree": true
+    }
+  ],
+  "patches": {
+    "candidate-A.patch": {
+      "sha256": "cdbf36cf4e6e6471002220a5b5bc23ea01cf2b86b9c6013644f2c79c46f97d23",
+      "lines": 141,
+      "files": [
+        "packages/excalidraw/actions/actionSelectSimilar.ts",
+        "packages/excalidraw/actions/index.ts",
+        "packages/excalidraw/actions/selectSimilarRule.ts",
+        "packages/excalidraw/actions/types.ts",
+        "packages/excalidraw/locales/en.json"
+      ]
+    },
+    "candidate-B.patch": {
+      "sha256": "38f03959bda57e3255c1f8950b1184db4c8d8acbc3c2f490ae3d0cbdbf6dee04",
+      "lines": 141,
+      "files": [
+        "packages/excalidraw/actions/actionSelectSimilar.ts",
+        "packages/excalidraw/actions/index.ts",
+        "packages/excalidraw/actions/selectSimilarRule.ts",
+        "packages/excalidraw/actions/types.ts",
+        "packages/excalidraw/locales/en.json"
+      ]
+    },
+    "repair.patch": {
+      "sha256": "e417dca3f472833bc486e6147311f7356194ff5ecb8392e85acf14e46263b6f0",
+      "lines": 141,
+      "files": [
+        "packages/excalidraw/actions/actionSelectSimilar.ts",
+        "packages/excalidraw/actions/index.ts",
+        "packages/excalidraw/actions/selectSimilarRule.ts",
+        "packages/excalidraw/actions/types.ts",
+        "packages/excalidraw/locales/en.json"
+      ]
+    },
+    "native-test.patch": {
+      "sha256": "f8b93e80165b38d5b471c921e62a022cb56247e193891c0d06d463ce049c0000",
+      "lines": 506,
+      "files": [
+        "packages/excalidraw/tests/selectSimilar.test.tsx"
+      ]
+    },
+    "final.patch": {
+      "sha256": "c5ed92e3abdf5afd8787507cbdea2d64f9369e14d271dfebe445df895375c17b",
+      "lines": 646,
+      "files": [
+        "packages/excalidraw/actions/actionSelectSimilar.ts",
+        "packages/excalidraw/actions/index.ts",
+        "packages/excalidraw/actions/selectSimilarRule.ts",
+        "packages/excalidraw/actions/types.ts",
+        "packages/excalidraw/locales/en.json",
+        "packages/excalidraw/tests/selectSimilar.test.tsx"
+      ]
+    }
+  },
+  "nativeTest": {
+    "path": "packages/excalidraw/tests/selectSimilar.test.tsx",
+    "sha256": "1173fdfbde8b8317e4897be36897f6a9d7761145d02e1a4d446e6fd9703e282f"
+  },
+  "verification": {
+    "sequence": [
+      {
+        "step": "A + native test",
+        "expected": "fail-assertion",
+        "status": "fail-assertion",
+        "passed": 5,
+        "failed": 1,
+        "skipped": 0,
+        "failedNames": [
+          "select similar approved decision 67ab8b2019c7"
+        ],
+        "ms": 28306
+      },
+      {
+        "step": "B + native test",
+        "expected": "fail-assertion",
+        "status": "fail-assertion",
+        "passed": 5,
+        "failed": 1,
+        "skipped": 0,
+        "failedNames": [
+          "select similar approved decision 67ab8b2019c7"
+        ],
+        "ms": 27302
+      },
+      {
+        "step": "repair + native test (final.patch)",
+        "expected": "pass",
+        "status": "pass",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": [],
+        "ms": 27483
+      },
+      {
+        "step": "revert rule to A, test kept",
+        "expected": "fail-assertion",
+        "status": "fail-assertion",
+        "passed": 5,
+        "failed": 1,
+        "skipped": 0,
+        "failedNames": [
+          "select similar approved decision 67ab8b2019c7"
+        ],
+        "ms": 25048
+      }
+    ],
+    "required": "fail → fail → pass → fail",
+    "ok": true,
+    "checks": {
+      "typecheck": {
+        "code": 0,
+        "ms": 45881,
+        "timedOut": false,
+        "excerpt": ""
+      },
+      "selectionTests": {
+        "status": "pass",
+        "passed": 63,
+        "failed": 0,
+        "skipped": 1,
+        "failedNames": [],
+        "ms": 35261,
+        "excerpt": ""
+      },
+      "contextMenuTests": {
+        "status": "pass",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "failedNames": [],
+        "ms": 29636,
+        "excerpt": ""
+      },
+      "build": {
+        "command": "pnpm build:excalidraw",
+        "code": 0,
+        "ms": 49237,
+        "excerpt": ""
+      }
+    }
+  },
+  "fullSuite": {
+    "invalidated": true,
+    "reason": "This run executed the full suite on the final tree after the revert step had restored rule A, so selectSimilar.test.tsx failed by design. pipeline.ts now restores the repaired rule first. Authoritative results: full-suite.json (suite.ts + rerun.ts).",
+    "originalRun": {
+      "final": {
+        "passed": 3238,
+        "failed": 6,
+        "skipped": 48,
+        "total": 3292
+      },
+      "baseline": {
+        "passed": 3229,
+        "failed": 9,
+        "skipped": 48,
+        "total": 3286
+      }
+    }
+  },
+  "finishedAt": "2026-12-15T07:22:39.865Z",
+  "reproduce": [
+    "npm ci",
+    "git clone https://github.com/excalidraw/excalidraw.git .work/excalidraw",
+    "git -C .work/excalidraw checkout 3eeb6026bc7f25884491fbadc1941aaffe0ed104",
+    "npx tsx integrations/excalidraw/pipeline.ts --approve R,T --rule same-fill-and-outline --full"
+  ],
+  "statuses": {
+    "simulated": true,
+    "observedInExcalidraw": true,
+    "nativeTestsPassed": true,
+    "freshCheckoutVerified": true
+  },
+  "timingsMs": {
+    "observe-A": 99249,
+    "observe-B": 105027,
+    "observe-repair": 110614
+  }
+}

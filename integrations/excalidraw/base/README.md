@@ -1,0 +1,1 @@
+The files under base/ are unmodified copies of Excalidraw at commit 3eeb6026bc7f25884491fbadc1941aaffe0ed104 (MIT License, Copyright (c) 2020 Excalidraw). They let the browser build candidate patches without a checkout.

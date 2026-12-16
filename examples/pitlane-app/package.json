@@ -1,0 +1,15 @@
+{
+  "name": "pitlane-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pitlane: a tiny shared design board. Clean base for PlayDiff patches.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

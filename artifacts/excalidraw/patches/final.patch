@@ -1,0 +1,645 @@
+diff --git a/packages/excalidraw/actions/actionSelectSimilar.ts b/packages/excalidraw/actions/actionSelectSimilar.ts
+new file mode 100644
+index 00000000..0e1e5a1c
+--- /dev/null
++++ b/packages/excalidraw/actions/actionSelectSimilar.ts
+@@ -0,0 +1,81 @@
++import { getNonDeletedElements } from "@excalidraw/element";
++
++import { CaptureUpdateAction } from "@excalidraw/history";
++
++import type { ExcalidrawElement } from "@excalidraw/element/types";
++
++import { selectGroupsForSelectedElements } from "../components/App.selection";
++
++import { selectAllIcon } from "../components/icons";
++
++import { register } from "./register";
++import { isSimilarElement } from "./selectSimilarRule";
++
++/**
++ * Shapes this first version of "Select similar" supports: ungrouped,
++ * unlocked, non-deleted rectangles with a solid, fully opaque fill.
++ */
++export const isSelectSimilarCandidate = (element: ExcalidrawElement) =>
++  !element.isDeleted &&
++  !element.locked &&
++  element.type === "rectangle" &&
++  element.groupIds.length === 0 &&
++  element.fillStyle === "solid" &&
++  element.opacity === 100;
++
++const getReference = (
++  elements: readonly ExcalidrawElement[],
++  selectedElementIds: Readonly<{ [id: string]: true }>,
++) => {
++  const selected = elements.filter(
++    (element) => !element.isDeleted && selectedElementIds[element.id],
++  );
++  const [reference] = selected;
++  return selected.length === 1 && reference && isSelectSimilarCandidate(reference)
++    ? reference
++    : null;
++};
++
++export const actionSelectSimilar = register({
++  name: "selectSimilar",
++  label: "labels.selectSimilar",
++  icon: selectAllIcon,
++  trackEvent: { category: "canvas" },
++  viewMode: false,
++  predicate: (elements, appState) =>
++    getReference(elements, appState.selectedElementIds) !== null,
++  perform: (elements, appState, value, app) => {
++    const reference = getReference(elements, appState.selectedElementIds);
++    if (!reference || appState.selectedLinearElement?.isEditing) {
++      return false;
++    }
++
++    const selectedElementIds = elements
++      .filter(
++        (element) =>
++          isSelectSimilarCandidate(element) &&
++          (element.id === reference.id || isSimilarElement(element, reference)),
++      )
++      .reduce((map: Record<ExcalidrawElement["id"], true>, element) => {
++        map[element.id] = true;
++        return map;
++      }, {});
++
++    return {
++      appState: {
++        ...appState,
++        ...selectGroupsForSelectedElements(
++          {
++            editingGroupId: null,
++            selectedElementIds,
++          },
++          getNonDeletedElements(elements),
++          appState,
++          app,
++        ),
++        selectedLinearElement: null,
++      },
++      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
++    };
++  },
++});
+diff --git a/packages/excalidraw/actions/index.ts b/packages/excalidraw/actions/index.ts
+index 60244885..3d6f8d51 100644
+--- a/packages/excalidraw/actions/index.ts
++++ b/packages/excalidraw/actions/index.ts
+@@ -6,6 +6,7 @@ export {
+   actionSendToBack,
+ } from "./actionZindex";
+ export { actionSelectAll } from "./actionSelectAll";
++export { actionSelectSimilar } from "./actionSelectSimilar";
+ export { actionDuplicateSelection } from "./actionDuplicateSelection";
+ export {
+   actionChangeStrokeColor,
+diff --git a/packages/excalidraw/actions/selectSimilarRule.ts b/packages/excalidraw/actions/selectSimilarRule.ts
+new file mode 100644
+index 00000000..6fbaa18f
+--- /dev/null
++++ b/packages/excalidraw/actions/selectSimilarRule.ts
+@@ -0,0 +1,11 @@
++import type { ExcalidrawElement } from "@excalidraw/element/types";
++
++// Which shapes count as "similar" to the selected reference shape.
++// Rule: select(where: and(sameAs(field: "backgroundColor"), sameAs(field: "strokeColor")))
++export const isSimilarElement = (
++  element: ExcalidrawElement,
++  reference: ExcalidrawElement,
++): boolean => {
++  const matches: (element: ExcalidrawElement) => boolean = (it1) => (it1["backgroundColor"] === reference["backgroundColor"] && it1["strokeColor"] === reference["strokeColor"]);
++  return matches(element) === true;
++};
+diff --git a/packages/excalidraw/actions/types.ts b/packages/excalidraw/actions/types.ts
+index 75c4759d..0dae0d07 100644
+--- a/packages/excalidraw/actions/types.ts
++++ b/packages/excalidraw/actions/types.ts
+@@ -56,6 +56,7 @@ export type ActionName =
+   | "bringToFront"
+   | "copyStyles"
+   | "selectAll"
++  | "selectSimilar"
+   | "pasteStyles"
+   | "gridMode"
+   | "zenMode"
+diff --git a/packages/excalidraw/locales/en.json b/packages/excalidraw/locales/en.json
+index ef2ce34c..a37aa05a 100644
+--- a/packages/excalidraw/locales/en.json
++++ b/packages/excalidraw/locales/en.json
+@@ -13,6 +13,7 @@
+     "chartType_radar": "Radar chart",
+     "chartType_plaintext": "Plain text",
+     "selectAll": "Select all",
++    "selectSimilar": "Select similar",
+     "multiSelect": "Add element to selection",
+     "moveCanvas": "Move canvas",
+     "cut": "Cut",
+diff --git a/packages/excalidraw/tests/selectSimilar.test.tsx b/packages/excalidraw/tests/selectSimilar.test.tsx
+new file mode 100644
+index 00000000..36242cc7
+--- /dev/null
++++ b/packages/excalidraw/tests/selectSimilar.test.tsx
+@@ -0,0 +1,499 @@
++import React from "react";
++
++import { reseed } from "@excalidraw/common";
++
++import { actionSelectAll, actionSelectSimilar } from "../actions";
++import { Excalidraw } from "../index";
++
++import { API } from "./helpers/api";
++import { act, render, unmountComponent } from "./test-utils";
++
++// Decision 67ab8b2019c7403c0fe2d9baece777b0534420d6d789de347492ef0c3b1f8c2a
++// Requirement: Select shapes that look like this one.
++// Rule: Similar means the same fill AND the same outline.
++// Expected selections were approved by a person; they are not computed by the code under test.
++
++unmountComponent();
++
++const { h } = window;
++
++type Row = {
++  label: string;
++  type: "rectangle" | "ellipse" | "diamond";
++  x: number;
++  y: number;
++  width: number;
++  height: number;
++  backgroundColor: string;
++  strokeColor: string;
++  fillStyle: "solid" | "hachure" | "cross-hatch";
++  opacity: number;
++  strokeWidth: number;
++  locked: boolean;
++  isDeleted: boolean;
++  groupIds: string[];
++};
++
++const CASES: { name: string; rows: Row[]; reference: string[]; expected: string[] }[] = [
++  {
++    "name": "approved decision 67ab8b2019c7",
++    "rows": [
++      {
++        "label": "R",
++        "type": "rectangle",
++        "x": 40,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "F",
++        "type": "rectangle",
++        "x": 180,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#e03131",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "S",
++        "type": "rectangle",
++        "x": 320,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#ffec99",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "T",
++        "type": "rectangle",
++        "x": 460,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "D",
++        "type": "rectangle",
++        "x": 600,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#ffec99",
++        "strokeColor": "#e03131",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      }
++    ],
++    "reference": [
++      "R"
++    ],
++    "expected": [
++      "R",
++      "T"
++    ]
++  },
++  {
++    "name": "baseline: identical shapes are all selected",
++    "rows": [
++      {
++        "label": "R",
++        "type": "rectangle",
++        "x": 40,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "R2",
++        "type": "rectangle",
++        "x": 180,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "R3",
++        "type": "rectangle",
++        "x": 320,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      }
++    ],
++    "reference": [
++      "R"
++    ],
++    "expected": [
++      "R",
++      "R2",
++      "R3"
++    ]
++  },
++  {
++    "name": "baseline: shapes differing in every style are not selected",
++    "rows": [
++      {
++        "label": "R",
++        "type": "rectangle",
++        "x": 40,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "Q",
++        "type": "rectangle",
++        "x": 180,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#ffec99",
++        "strokeColor": "#e03131",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "R2",
++        "type": "rectangle",
++        "x": 320,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "P",
++        "type": "rectangle",
++        "x": 460,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#b2f2bb",
++        "strokeColor": "#1971c2",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      }
++    ],
++    "reference": [
++      "R"
++    ],
++    "expected": [
++      "R",
++      "R2"
++    ]
++  },
++  {
++    "name": "baseline: locked, deleted, grouped and non-rectangle shapes are never selected",
++    "rows": [
++      {
++        "label": "R",
++        "type": "rectangle",
++        "x": 40,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "L",
++        "type": "rectangle",
++        "x": 180,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": true,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "X",
++        "type": "rectangle",
++        "x": 320,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": true,
++        "groupIds": []
++      },
++      {
++        "label": "G",
++        "type": "rectangle",
++        "x": 460,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": [
++          "g1"
++        ]
++      },
++      {
++        "label": "E",
++        "type": "ellipse",
++        "x": 600,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      }
++    ],
++    "reference": [
++      "R"
++    ],
++    "expected": [
++      "R"
++    ]
++  },
++  {
++    "name": "baseline: two selected shapes: selection unchanged",
++    "rows": [
++      {
++        "label": "R",
++        "type": "rectangle",
++        "x": 40,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "Q",
++        "type": "rectangle",
++        "x": 180,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#ffec99",
++        "strokeColor": "#e03131",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "R2",
++        "type": "rectangle",
++        "x": 320,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#a5d8ff",
++        "strokeColor": "#1e1e1e",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      },
++      {
++        "label": "P",
++        "type": "rectangle",
++        "x": 460,
++        "y": 80,
++        "width": 100,
++        "height": 70,
++        "backgroundColor": "#b2f2bb",
++        "strokeColor": "#1971c2",
++        "fillStyle": "solid",
++        "opacity": 100,
++        "strokeWidth": 2,
++        "locked": false,
++        "isDeleted": false,
++        "groupIds": []
++      }
++    ],
++    "reference": [
++      "R",
++      "R2"
++    ],
++    "expected": [
++      "R",
++      "R2"
++    ]
++  }
++];
++
++const selectedIds = () =>
++  new Set(
++    Object.entries(h.state.selectedElementIds)
++      .filter(([, selected]) => selected)
++      .map(([id]) => id),
++  );
++
++const build = (rows: Row[]) => {
++  const elements = rows.map(({ label, ...props }) => API.createElement(props));
++  API.setElements(elements);
++  const byLabel = new Map(rows.map((row, i) => [row.label, elements[i]!]));
++  return { elements, byLabel };
++};
++
++const snapshot = () =>
++  h.elements.map((el) => [
++    el.id,
++    el.x,
++    el.y,
++    el.width,
++    el.height,
++    el.angle,
++    el.backgroundColor,
++    el.strokeColor,
++    el.fillStyle,
++    el.opacity,
++  ]);
++
++describe("select similar", () => {
++  beforeEach(async () => {
++    localStorage.clear();
++    reseed(7);
++    await render(<Excalidraw />);
++  });
++
++  for (const c of CASES) {
++    it(c.name, () => {
++      const { byLabel } = build(c.rows);
++      API.setSelectedElements(c.reference.map((label) => byLabel.get(label)!));
++      const before = snapshot();
++      act(() => {
++        h.app.actionManager.executeAction(actionSelectSimilar);
++      });
++      expect(selectedIds()).toEqual(
++        new Set(c.expected.map((label) => byLabel.get(label)!.id)),
++      );
++      // Selection only: geometry, colors and document order are unchanged.
++      expect(snapshot()).toEqual(before);
++    });
++  }
++
++  it("keeps Select all and its shortcut", () => {
++    const { elements } = build(CASES[0]!.rows.filter((row) => !row.isDeleted && !row.locked));
++    API.setSelectedElements([elements[0]!]);
++    act(() => {
++      h.app.actionManager.executeAction(actionSelectAll);
++    });
++    expect(selectedIds().size).toBe(elements.length);
++    expect(h.app.actionManager.actions.selectAll.keyTest).toBeDefined();
++  });
++});

@@ -17,7 +17,12 @@ To resume: read this file, run `git status`, run `npm.cmd run verify:offline` (o
 - [ ] Commit: not done, because no instruction to commit was given
 
 ## Tests last run
-- `npm run verify:offline`: format, tsc, 64 unit tests, benchmark, `verify:export` 21 of 21, build, 14 of 14 e2e
+18 Dec 2026, macOS, Node 26.3.0:
+
+- `npm run verify:offline`: format, tsc, 163 unit tests, benchmark, `verify:export` 21 of 21, build, 25 of 25 e2e
+
+Earlier, on Windows during the initial build:
+
 - `integrations/excalidraw/verify.ts`: fail → fail → pass → fail
 
 ## Next action

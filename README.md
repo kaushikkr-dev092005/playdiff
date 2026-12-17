@@ -17,14 +17,26 @@ On Windows PowerShell with restricted script execution, use `npm.cmd` instead of
 
 Browser tests need Chromium once: `npx playwright install chromium`.
 
+## Run in production
+
+```sh
+npm ci
+npm run build
+npm ci --omit=dev   # optional: drop the build and test tooling
+npm start           # http://127.0.0.1:8787
+```
+
+Set `HOST=0.0.0.0` to listen on all interfaces. The model-backed routes only answer to `localhost` by default, as protection against DNS rebinding. If you serve PlayDiff on a domain or a LAN address and want live mode there, list the host names in `PLAYDIFF_ALLOWED_HOSTS` (comma-separated, without `https://`).
+
 ## 30-second walkthrough
 
 1. The page opens on Pitlane with blue car 07 on the left and the requirement "Add Undo to my shared design board." The mode label says **LOCAL**.
 2. Press **Find the disagreement**. PlayDiff searches every short sequence of edits and one Undo, and stops at the first depth where the two versions differ: you move the car right, Mira paints it orange, you press Undo. Version A leaves the car right and blue. Version B puts it back left and blue. Both erase Mira's paint.
 3. Press **Neither — show me**. Drag the orange car back to the left (or focus it and use the arrow keys, or tap the canvas). Keep both fields ticked and press **Turn this into a test**.
 4. The new test runs against A and B unchanged. Both fail, with expected and observed values. Local policy search then finds Version C (undo only my latest edit). It replays from the same start: left and orange.
-5. Press **Run the standard battery** under "Try to break my choice". It renames people and the car, swaps colors and mirrors left/right. Version C passes every row, and a hardcoded impostor fails.
-6. **Download patch** gives a `git apply` patch for `examples/pitlane-app`, made of the reducer change and the generated Vitest file.
+5. Below the result, PlayDiff checks whether your tests pin the behavior down. Here they do not: another rule passes all of them but, after you move the car right, Mira moves it left and you press Undo, it moves the car right again. Press **Decide this case** to settle it the same way, or carry on.
+6. Press **Run the standard battery** under "Try to break my choice". It renames people and the car, swaps colors and mirrors left/right. Version C passes every row, and a hardcoded impostor fails.
+7. **Download patch** gives a `git apply` patch for `examples/pitlane-app`, made of the reducer change and the generated Vitest file.
 
 Other apps are in the app menu: **Excalidraw** (a real upstream editor, Select similar), **Cart** (discount and tax), **Calendar** (this and future meetings).
 
@@ -45,7 +57,7 @@ Other apps are in the app menu: **Excalidraw** (a real upstream editor, Select s
 | `npm run benchmark` | Finite Undo experiment; prints JSON (table plus a witness with outcomes) |
 | `npm run test:e2e` | Playwright browser tests (builds first) |
 | `npm run verify:export` | Applies exported patches in fresh temporary copies: red before repair, green after, red on revert (Pitlane, Cart, Calendar) |
-| `npm run verify:offline` | Runs all of the above without a key |
+| `npm run verify:offline` | Runs formatting, types, unit tests, benchmark, export verification, build and browser tests without a key (macOS, Linux, Windows) |
 | `npm run smoke:live` | Opt-in live Fireworks call (needs `FIREWORKS_API_KEY`) |
 | `npm run eval` | Compares fixed candidates, local search, direct Nexus and the full workflow |
 | `npm run playdiff -- doctor excalidraw` | Compatibility report for the external integration |
@@ -54,7 +66,7 @@ Other apps are in the app menu: **Excalidraw** (a real upstream editor, Select s
 
 ## Live Nexus
 
-The live mode is optional. The server reads `FIREWORKS_API_KEY` from its environment and calls `https://api.fireworks.ai/inference/v1` with model `auto` (override with `PLAYDIFF_MODEL`). The key never reaches the browser. Other limits are set with `PLAYDIFF_MAX_CALLS` (default 40 per process), `PLAYDIFF_RATE_PER_MIN` (default 6 per IP), `PLAYDIFF_TIMEOUT_MS` and `PORT`.
+The live mode is optional and available in all four apps. The server reads `FIREWORKS_API_KEY` from its environment and calls `https://api.fireworks.ai/inference/v1` with model `auto` (override with `PLAYDIFF_MODEL`). The key never reaches the browser. Other limits are set with `PLAYDIFF_MAX_CALLS` (default 40 per process), `PLAYDIFF_RATE_PER_MIN` (default 6 per IP), `PLAYDIFF_TIMEOUT_MS` and `PORT`. Repairs are also capped at 2 requests per decision, per IP, every 10 minutes.
 
 ```sh
 FIREWORKS_API_KEY=... npm run dev     # then pick "Live Nexus" in the mode menu

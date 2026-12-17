@@ -37,13 +37,15 @@ export const PitInitialSchema = z
   })
   .strict();
 
-export function validatePitInner(initial: unknown, actions: unknown[]): string | null {
+export function validatePitInner(initial: unknown, actions: unknown[], assertions: readonly { path: string }[] = []): string | null {
   const i = PitInitialSchema.safeParse(initial);
   if (!i.success) return "Invalid starting state: " + i.error.issues[0]?.message;
   for (let k = 0; k < actions.length; k++) {
     const a = PitActionSchema.safeParse(actions[k]);
     if (!a.success) return `Invalid action ${k + 1}: ` + a.error.issues[0]?.message;
   }
+  const paths = new Set(i.data.objects.flatMap((o) => [`${o.id}.position`, `${o.id}.paint`]));
+  if (assertions.some((a) => !paths.has(a.path))) return "Invalid assertion: expected <object>.position or <object>.paint";
   return null;
 }
 

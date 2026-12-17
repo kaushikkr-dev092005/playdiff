@@ -6,6 +6,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { sha256Hex } from "../src/engine/hash.ts";
+import { PITLANE_ADAPTER_VERSION } from "../src/adapters/pitlane/adapter.ts";
+import { DEFAULT_SPACE, initialState } from "../src/adapters/pitlane/model.ts";
+import { validatePitInner } from "../src/adapters/pitlane/schema.ts";
 import { finalizeDecision, parseDecision, type Decision } from "../src/export/decision.ts";
 import { CALENDAR_ADAPTER_VERSION } from "../src/adapters/calendar/adapter.ts";
 import { calExport } from "../src/adapters/calendar/export.ts";
@@ -145,5 +148,22 @@ describe("excalidraw", () => {
     ["a selection that is not a list", FIVE_SHAPES, [probe], 7],
   ])("rejects %s", (_name, initial, actions, expected) => {
     expect(read(initial, actions as unknown[], expected)).toMatchObject({ ok: false });
+  });
+});
+
+describe("pitlane", () => {
+  const read = (path: string) => {
+    const d = forge("pitlane", PITLANE_ADAPTER_VERSION, {
+      initial: initialState(DEFAULT_SPACE),
+      actions: [{ type: "undo", actor: "You" }],
+      assertions: [{ path, expected: "x" }],
+    });
+    return parseDecision(JSON.stringify(d), d.adapter, validatePitInner);
+  };
+  it.each(["car-07.bogus", "no-such-object.position", "nodot", "car-07.paint.extra"])("rejects assertion path %j at import", (path) => {
+    expect(read(path)).toMatchObject({ ok: false });
+  });
+  it.each(["car-07.position", "car-07.paint"])("accepts assertion path %j", (path) => {
+    expect(read(path)).toMatchObject({ ok: true });
   });
 });

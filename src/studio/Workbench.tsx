@@ -23,6 +23,7 @@ import { clearDecisions, clearSession, loadDecisions, loadSession, saveDecision,
 import { buildBundle, downloadBlob, downloadText } from "./download.ts";
 import * as live from "./live.ts";
 import { GenericBreakPanel } from "./GenericBreakPanel.tsx";
+import { restoreSession, SESSION_VERSION } from "./session.ts";
 import type { Mode } from "./App.tsx";
 
 type Phase = "ready" | "compare" | "nodiff" | "assert" | "tested";
@@ -49,7 +50,7 @@ type NoDiff = {
 type BaselineRow = ReturnType<typeof baselineReport>[number];
 type PostCheck = { decision: CaseResult; locked: { id: string; pass: boolean }[]; baselinePass: boolean; baselineFailed: number; baselineTotal: number };
 
-type Session = {
+export type Session = {
   requirement: string;
   space: unknown;
   initial: unknown | null;
@@ -108,10 +109,7 @@ function freshSession(app: AnyApp): Session {
 const nowIso = () => new Date().toISOString();
 
 export function Workbench({ app, mode, liveStatus, onMode }: { app: AnyApp; mode: Mode; liveStatus: live.LiveStatus | null; onMode: (m: Mode) => void }) {
-  const [s, setS] = useState<Session>(() => {
-    const saved = loadSession<Session>(app.id);
-    return saved && saved.requirement !== undefined ? { ...freshSession(app), ...saved } : freshSession(app);
-  });
+  const [s, setS] = useState<Session>(() => restoreSession(app, loadSession(app.id)) ?? freshSession(app));
   const [playing, setPlaying] = useState(false);
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [announce, setAnnounce] = useState("");
@@ -125,7 +123,7 @@ export function Workbench({ app, mode, liveStatus, onMode }: { app: AnyApp; mode
   const reduced = usePrefersReducedMotion();
   const update = useCallback((p: Partial<Session>) => setS((prev) => ({ ...prev, ...p })), []);
 
-  useEffect(() => saveSession(app.id, s), [app.id, s]);
+  useEffect(() => saveSession(app.id, { ...s, v: SESSION_VERSION }), [app.id, s]);
   useEffect(() => {
     void loadDecisions(app.id).then(setDecisions);
   }, [app.id]);

@@ -1,4 +1,26 @@
+import { z } from "zod";
 import type { Decision } from "../export/decision.ts";
+
+/**
+ * What the UI needs from a decision it saved earlier. Deliberately looser than
+ * the import schema (no size limits), so valid local work is never hidden.
+ */
+export const StoredDecisionSchema = z.looseObject({
+  id: z.string(),
+  revision: z.number(),
+  supersedes: z.string().nullable(),
+  adapter: z.looseObject({ id: z.string(), version: z.string() }),
+  requirement: z.string(),
+  actions: z.array(z.unknown()),
+  assertions: z.array(z.looseObject({ path: z.string() })),
+  choice: z.looseObject({ kind: z.enum(["candidate", "neither"]), candidateId: z.string().nullable() }),
+  candidates: z.array(z.looseObject({ id: z.string(), hash: z.string() })),
+  selected: z.looseObject({ id: z.string(), label: z.string(), hash: z.string() }).nullable(),
+  rule: z.looseObject({ id: z.string(), text: z.string() }).nullable(),
+  provenance: z.looseObject({ mode: z.string(), source: z.string() }),
+  baseFiles: z.record(z.string(), z.string()),
+  createdAt: z.string(),
+});
 
 /** Decisions live in IndexedDB (falls back to memory when unavailable). */
 const DB = "playdiff";
@@ -33,7 +55,16 @@ export async function loadDecisions(adapterId: string): Promise<Decision[]> {
   return new Promise((resolve) => {
     const tx = db.transaction(STORE, "readonly");
     const req = tx.objectStore(STORE).getAll();
-    req.onsuccess = () => resolve((req.result as Decision[]).filter((d) => d.adapter.id === adapterId).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)));
+    req.onsuccess = () =>
+      resolve(
+        (req.result as unknown[])
+          .flatMap((row) => {
+            // Rows may predate the current schema; one bad row must not take the list down.
+            const parsed = StoredDecisionSchema.safeParse(row);
+            return parsed.success && parsed.data.adapter.id === adapterId ? [row as Decision] : [];
+          })
+          .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)),
+      );
     req.onerror = () => resolve([]);
   });
 }

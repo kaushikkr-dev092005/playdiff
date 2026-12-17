@@ -301,7 +301,7 @@ export function Workbench({ app, mode, liveStatus, onMode }: { app: AnyApp; mode
           : mode === "live"
             ? "nexus"
             : "local-search",
-        requestedModel: mode === "live" ? "auto" : null,
+        requestedModel: mode === "live" ? (s.liveProvenance?.requestedModel ?? liveStatus?.live.model ?? "auto") : null,
         returnedModel: s.liveProvenance?.returnedModel ?? null,
         generationMs: s.liveProvenance?.durationMs ?? null,
         note:
@@ -645,7 +645,7 @@ export function Workbench({ app, mode, liveStatus, onMode }: { app: AnyApp; mode
             <Badge kind="info">{modeLabel}</Badge> {mode === "local" && "Keyless. Two authored interpretations run locally; nothing leaves your browser."}
             {mode === "live" &&
               (liveStatus?.live.configured
-                ? `Your requirement and the ${app.name} operation schema are sent to Nexus (model "auto"). ${liveStatus.live.remaining}/${liveStatus.live.max} calls left.`
+                ? `Your requirement and the ${app.name} operation schema are sent to Nexus (model "${liveStatus.live.model}"). ${liveStatus.live.remaining}/${liveStatus.live.max} calls left.`
                 : "Live mode needs FIREWORKS_API_KEY on the server. Free-text synthesis is disabled; the local simulation still works.")}
             {mode === "recorded" && "Generation comes from a saved run. Verification is rerun here."}{" "}
             <span className="muted">

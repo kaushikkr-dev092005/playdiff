@@ -104,6 +104,29 @@ describe("model-backed routes", () => {
   });
 });
 
+describe("repair route", () => {
+  it("tells the service who is calling, for the per-client repair cap", async () => {
+    const clients: (string | undefined)[] = [];
+    const spy = createAppServer({
+      service: {
+        ...service,
+        repair: async (_body: unknown, _signal: AbortSignal, client?: string) => (
+          clients.push(client),
+          { ok: false as const, error: { type: "quota", message: "x" } }
+        ),
+      },
+      dist,
+      ratePerMin: 1000,
+      allowedHosts: [],
+    });
+    await new Promise<void>((r) => spy.listen(0, "127.0.0.1", r));
+    const res = await fetch(`http://127.0.0.1:${(spy.address() as AddressInfo).port}/api/nexus/repair`, { method: "POST", body: "{}" });
+    spy.close();
+    expect(res.status).toBe(200);
+    expect(clients).toEqual(["127.0.0.1"]);
+  });
+});
+
 describe("hostName", () => {
   it("strips ports, case and a trailing dot", () => {
     expect(hostName("LocalHost.:5173")).toBe("localhost");

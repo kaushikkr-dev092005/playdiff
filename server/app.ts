@@ -112,7 +112,8 @@ export function createAppServer(cfg: AppConfig): Server {
     const host = hostName(req.headers.host);
     if (!host || !allowed.has(host)) return send(res, 403, failure("forbidden", "This host name is not allowed. Add it to PLAYDIFF_ALLOWED_HOSTS."));
     if (!sameOrigin(req)) return send(res, 403, failure("forbidden", "Cross-origin requests are not allowed"));
-    if (limiter.limited(req.socket.remoteAddress ?? "?")) return send(res, 429, failure("rate_limited", "Too many requests; try again in a minute"));
+    const client = req.socket.remoteAddress ?? "?";
+    if (limiter.limited(client)) return send(res, 429, failure("rate_limited", "Too many requests; try again in a minute"));
     let body: unknown;
     try {
       body = await readBody(req);
@@ -123,7 +124,7 @@ export function createAppServer(cfg: AppConfig): Server {
     res.on("close", () => {
       if (!res.writableEnded) ac.abort();
     });
-    const out = path.endsWith("propose") ? await cfg.service.propose(body, ac.signal) : await cfg.service.repair(body, ac.signal);
+    const out = path.endsWith("propose") ? await cfg.service.propose(body, ac.signal) : await cfg.service.repair(body, ac.signal, client);
     send(res, out.ok ? 200 : out.error.type === "bad_request" ? 400 : 200, out);
   }
 

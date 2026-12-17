@@ -110,6 +110,18 @@ function print(
   process.exit(ok ? 0 : 1);
 }
 
+/** Value following `name` in the arguments, or undefined when the flag is absent. */
+function option(name: string): string | undefined {
+  const i = rest.indexOf(name);
+  if (i < 0) return undefined;
+  const value = rest[i + 1];
+  if (value === undefined || value.startsWith("--")) {
+    console.error(`${name} needs a value`);
+    process.exit(1);
+  }
+  return value;
+}
+
 function init(id: string) {
   if (!/^[a-z0-9-]{2,40}$/.test(id)) {
     console.error("id: 2-40 lowercase letters, digits or -");
@@ -120,8 +132,8 @@ function init(id: string) {
     console.error(`${dir} already exists`);
     process.exit(1);
   }
-  const url = rest[rest.indexOf("--upstream") + 1] ?? "https://github.com/OWNER/REPO";
-  const commit = rest[rest.indexOf("--commit") + 1] ?? "0".repeat(40);
+  const url = option("--upstream") ?? "https://github.com/OWNER/REPO";
+  const commit = option("--commit") ?? "0".repeat(40);
   mkdirSync(dir, { recursive: true });
   writeFileSync(
     join(dir, "manifest.json"),

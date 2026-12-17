@@ -58,7 +58,7 @@ Other apps are in the app menu: **Excalidraw** (a real upstream editor, Select s
 | `npm run test:e2e` | Playwright browser tests (builds first) |
 | `npm run verify:export` | Applies exported patches in fresh temporary copies: red before repair, green after, red on revert (Pitlane, Cart, Calendar) |
 | `npm run verify:offline` | Runs formatting, types, unit tests, benchmark, export verification, build and browser tests without a key (tested on macOS; CI runs it on Linux) |
-| `npm run smoke:live` | Opt-in live Fireworks call (needs `FIREWORKS_API_KEY`) |
+| `npm run smoke:live` | Opt-in live Fireworks check of all four apps, at most 8 calls. Writes a report with provenance and token totals summed over every call, as the provider reported them, and never the key (needs `FIREWORKS_API_KEY`) |
 | `npm run eval` | Compares fixed candidates, local search, direct Nexus and the full workflow |
 | `npm run playdiff -- doctor excalidraw` | Compatibility report for the external integration |
 | `npx tsx integrations/excalidraw/pipeline.ts --approve R,T --rule same-fill-and-outline [--build] [--full]` | Excalidraw compare + verify in fresh checkouts |

@@ -19,7 +19,7 @@ To resume: read this file, run `git status`, run `npm.cmd run verify:offline` (o
 ## Tests last run
 18 Dec 2026, macOS, Node 26.3.0:
 
-- `npm run verify:offline`: format, tsc, 166 unit tests, benchmark, `verify:export` 21 of 21, build, 26 of 26 e2e
+- `npm run verify:offline`: format, tsc, 177 unit tests, benchmark, `verify:export` 21 of 21, build, 26 of 26 e2e
 
 Earlier, on Windows during the initial build:
 

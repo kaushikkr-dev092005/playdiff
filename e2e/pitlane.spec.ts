@@ -300,3 +300,23 @@ test.describe("ambiguity", () => {
     await expect(page.getByRole("button", { name: "Keep D" })).toHaveCount(0);
   });
 });
+
+test("a repaired Neither decision can be exported and imported again", async ({ page }) => {
+  await fresh(page);
+  await findDisagreement(page);
+  await page.getByRole("button", { name: /Neither/ }).click();
+  await moveCarLeftByKeyboard(page);
+  await page.getByRole("button", { name: "Turn this into a test" }).click();
+  const rows = page.locator(".decisions > li");
+  await expect(rows).toHaveCount(1);
+  await rows.getByRole("button", { name: /Neither → Version C/ }).click();
+  const [download] = await Promise.all([page.waitForEvent("download"), rows.getByRole("button", { name: "Export JSON" }).click()]);
+  const file = await download.path();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(rows).toHaveCount(0);
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "decision.json", mimeType: "application/json", buffer: (await import("node:fs")).readFileSync(file) });
+  await expect(page.getByText(/^Imported decision [0-9a-f]{12}\./)).toBeVisible();
+  await expect(rows).toHaveCount(1);
+});

@@ -174,7 +174,7 @@ Sections 1–5 record the initial build on Windows. After the hardening pass, th
 
 | Check | Result |
 |---|---|
-| `npm run verify:offline` | all 7 gates pass: 163 unit tests, `verify:export` 21 of 21, 25 of 25 browser tests |
+| `npm run verify:offline` | all 7 gates pass: 166 unit tests, `verify:export` 21 of 21, 26 of 26 browser tests |
 | `npm ci --omit=dev` then `npm start` on a built tree | serves `/` and `/api/status` |
 | Exported Pitlane, Cart and Calendar patches and decisions | byte-identical to the committed artifacts |
 | Excalidraw native test emitted for the recorded decision | sha256 equals `nativeTest.sha256` in `evidence.json` (`tests/emit-safety.test.ts`) |

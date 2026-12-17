@@ -167,3 +167,31 @@ describe("pitlane", () => {
     expect(read(path)).toMatchObject({ ok: true });
   });
 });
+
+describe("decision identity", () => {
+  const selected = { id: "C", label: "Version C", hash: "c".repeat(64) };
+  const base = forge("pitlane", PITLANE_ADAPTER_VERSION, {
+    initial: initialState(DEFAULT_SPACE),
+    actions: [{ type: "undo", actor: "You" }],
+    assertions: [{ path: "car-07.paint", expected: "orange" }],
+  });
+  const read = (d: Decision) => parseDecision(JSON.stringify(d), d.adapter, validatePitInner);
+  const kept = (() => {
+    const { id: _id, schema: _schema, ...draft } = base;
+    return finalizeDecision({ ...draft, choice: { kind: "candidate", candidateId: "C" }, selected });
+  })();
+
+  it("accepts a neither decision after a repair attached its implementation", () => {
+    expect(read({ ...base, selected, testHash: "d".repeat(64) })).toMatchObject({ ok: true, decision: { id: base.id, selected } });
+  });
+  it("still rejects a repaired neither decision whose answer was changed", () => {
+    expect(read({ ...base, selected, assertions: [{ path: "car-07.paint", expected: "blue" }] })).toMatchObject({
+      ok: false,
+      error: "Decision content does not match its hash.",
+    });
+  });
+  it("still rejects a Keep decision whose selected implementation was changed", () => {
+    expect(read(kept)).toMatchObject({ ok: true });
+    expect(read({ ...kept, selected: { ...selected, hash: "e".repeat(64) } })).toMatchObject({ ok: false, error: "Decision content does not match its hash." });
+  });
+});

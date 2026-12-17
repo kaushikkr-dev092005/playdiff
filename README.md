@@ -57,7 +57,7 @@ Other apps are in the app menu: **Excalidraw** (a real upstream editor, Select s
 | `npm run benchmark` | Finite Undo experiment; prints JSON (table plus a witness with outcomes) |
 | `npm run test:e2e` | Playwright browser tests (builds first) |
 | `npm run verify:export` | Applies exported patches in fresh temporary copies: red before repair, green after, red on revert (Pitlane, Cart, Calendar) |
-| `npm run verify:offline` | Runs formatting, types, unit tests, benchmark, export verification, build and browser tests without a key (macOS, Linux, Windows) |
+| `npm run verify:offline` | Runs formatting, types, unit tests, benchmark, export verification, build and browser tests without a key (tested on macOS; CI runs it on Linux) |
 | `npm run smoke:live` | Opt-in live Fireworks call (needs `FIREWORKS_API_KEY`) |
 | `npm run eval` | Compares fixed candidates, local search, direct Nexus and the full workflow |
 | `npm run playdiff -- doctor excalidraw` | Compatibility report for the external integration |

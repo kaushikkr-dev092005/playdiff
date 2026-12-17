@@ -23,6 +23,7 @@ import { constantIdImpostor, X_AUTHORED } from "../../src/adapters/excalidraw/po
 import { FIVE_SHAPES, heldOutScenes, probe, ruleCase, rulesConsistentWith, xBaseline, xObservable, X_RULES } from "../../src/adapters/excalidraw/scenes.ts";
 import { candidateFiles, emitRuleModule, labelsOf, sceneRows, similarPolicyHash, X_PATHS } from "../../src/adapters/excalidraw/emit.ts";
 import { baseFiles, excalidrawIntegration as X, git, pm, upstreamInfo, writeFiles, SHA, manifest, ROOT, type Run } from "./integration.ts";
+import { isScene } from "../../src/adapters/excalidraw/schema.ts";
 import { compileRule } from "./compile.ts";
 import type { NativeObservation, NativeScene, Workspace } from "../../src/sdk/integration.ts";
 
@@ -179,7 +180,7 @@ let requirement = "Select shapes that look like this one.";
 const decisionFile = opt("--decision");
 if (decisionFile) {
   const d = JSON.parse(readFileSync(decisionFile, "utf8")) as { requirement?: string; initial?: XState; assertions?: { path: string; expected: string[] }[] };
-  if (!d.initial || !Array.isArray(d.initial.elements) || !d.assertions?.[0]) fail("decision file is not an Excalidraw decision");
+  if (!isScene(d.initial) || !Array.isArray(d.assertions?.[0]?.expected)) fail("decision file is not an Excalidraw decision");
   decisionScene = d.initial!;
   approvedLabels = labelsOf(decisionScene, d.assertions![0]!.expected);
   requirement = String(d.requirement ?? requirement).slice(0, 300);

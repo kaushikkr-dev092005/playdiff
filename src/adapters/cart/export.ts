@@ -2,6 +2,7 @@ import { contentHash } from "../../engine/hash.ts";
 import { emitExpression, renderProgram, validateProgram, type Expr } from "../../policies/language.ts";
 import type { Decision } from "../../export/decision.ts";
 import { lit, simpleExport } from "../../export/simple.ts";
+import { RECEIPT_FIELDS } from "./adapter.ts";
 import { CART_LANGUAGE, CART_PRELUDE } from "./language.ts";
 import type { CartState } from "./model.ts";
 
@@ -36,6 +37,9 @@ export function bill(cart: Cart): { discountBase: number; taxBase: number } {
 export function emitCartTest(d: Decision): { path: string; content: string } {
   const cart = d.initial as CartState;
   const exp = Object.fromEntries(d.assertions.map((a) => [a.path.replace("receipt.", ""), a.expected]));
+  // Field names are written into the generated source as property accesses.
+  for (const k of Object.keys(exp))
+    if (!(RECEIPT_FIELDS as readonly string[]).includes(k)) throw new Error("refusing to emit a cart test: unknown receipt field");
   return {
     path: `tests/playdiff/decision-${d.id.slice(0, 12)}.test.ts`,
     content: `// PlayDiff decision test. Expected values were approved by a person, not computed by the code under test.

@@ -14,6 +14,7 @@ import {
   type CalState,
 } from "../../../adapters/calendar/model.ts";
 import { CAL_BASE_PATHS, calExport } from "../../../adapters/calendar/export.ts";
+import { validateCalendarInner } from "../../../adapters/calendar/schema.ts";
 import { localRepair } from "../../../policies/repair.ts";
 import { decisionCase } from "../../flow.ts";
 import { canonicalJson } from "../../../engine/canonical.ts";
@@ -141,7 +142,7 @@ export const calendarApp: StudioApp<CalState, CalAction, CalObservation, CalSpac
   Editor: (p) => <WeekEditor start={p.start} value={p.value} onChange={p.onChange} />,
   baseFiles,
   exportFiles: (base, d, expr) => calExport(base, d, expr),
-  validateInner: () => null,
+  validateInner: validateCalendarInner,
   baseRoot: "examples/calendar-app",
   freshVariants(space, d) {
     const rule = CAL_RULES.find((r) => r.id === d.rule?.id);

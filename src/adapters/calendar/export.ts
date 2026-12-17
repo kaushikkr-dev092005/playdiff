@@ -31,10 +31,16 @@ export function newStart(occurrence: Occurrence, deltaMin: number): number {
 `;
 }
 
+/** Numbers are written into the generated source unquoted, so nothing else may pass through here. */
+function int(value: unknown): string {
+  if (typeof value !== "number" || !Number.isSafeInteger(value)) throw new Error("refusing to emit a calendar test: times must be integers");
+  return String(value);
+}
+
 export function emitCalTest(d: Decision): { path: string; content: string } {
   const s = d.initial as CalState;
   const steps = (d.actions as CalAction[]).map((a) =>
-    a.type === "reschedule" ? `  s = reschedule(s, ${lit(a.id)}, ${a.start});` : `  s = shiftFromHere(s, ${lit(a.id)}, ${a.deltaMin});`,
+    a.type === "reschedule" ? `  s = reschedule(s, ${lit(a.id)}, ${int(a.start)});` : `  s = shiftFromHere(s, ${lit(a.id)}, ${int(a.deltaMin)});`,
   );
   return {
     path: `tests/playdiff/decision-${d.id.slice(0, 12)}.test.ts`,

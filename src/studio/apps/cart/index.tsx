@@ -1,3 +1,4 @@
+import { CartSchema, validateCartInner } from "../../../adapters/cart/schema.ts";
 import { useState } from "react";
 import type { StudioApp } from "../types.ts";
 import { cartBaseline, cartObservable, CART_ADAPTER_VERSION, createCartAdapter, RECEIPT_FIELDS } from "../../../adapters/cart/adapter.ts";
@@ -21,7 +22,6 @@ import { localRepair } from "../../../policies/repair.ts";
 import { decisionCase } from "../../flow.ts";
 import { canonicalJson } from "../../../engine/canonical.ts";
 import { Section } from "../../parts.tsx";
-import { z } from "zod";
 
 const raw = import.meta.glob("/examples/cart-app/**/*.{ts,json}", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 const baseFiles: Record<string, string> = {};
@@ -113,31 +113,6 @@ function ReceiptEditor({ value, onChange }: { value: CartObservation; onChange: 
     </div>
   );
 }
-
-const DiscountSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("fixed"), cents: z.number().int().min(0).max(1e9) }).strict(),
-  z.object({ kind: z.literal("percent"), basisPoints: z.number().int().min(0).max(10000), capCents: z.number().int().min(0).max(1e9).nullable() }).strict(),
-]);
-const CartSchema = z
-  .object({
-    lines: z
-      .array(
-        z
-          .object({
-            sku: z.string().regex(/^[a-z0-9-]{1,20}$/),
-            name: z.string().max(40),
-            unitCents: z.number().int().min(0).max(1e9),
-            qty: z.number().int().min(0).max(999),
-          })
-          .strict(),
-      )
-      .min(1)
-      .max(5),
-    discount: DiscountSchema,
-    taxBasisPoints: z.number().int().min(0).max(5000),
-    receipt: z.null(),
-  })
-  .strict();
 
 function CartChallenge(props: {
   space: CartSpace;
@@ -251,8 +226,7 @@ export const cartApp: StudioApp<CartState, CartAction, CartObservation, CartSpac
   Editor: (p) => <ReceiptEditor value={p.value} onChange={p.onChange} />,
   baseFiles,
   exportFiles: (base, d, expr) => cartExport(base, d, expr),
-  validateInner: (initial, actions) =>
-    CartSchema.safeParse(initial).success && actions.every((a) => typeof a === "object" && a !== null) ? null : "Invalid cart",
+  validateInner: validateCartInner,
   baseRoot: "examples/cart-app",
   ChallengePanel: (p) => <CartChallenge space={p.space} initial={p.initial} onApply={p.onApply} config={p.config} />,
   freshVariants(_space, d) {

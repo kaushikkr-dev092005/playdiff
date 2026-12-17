@@ -249,3 +249,54 @@ test.describe("damaged saved state", () => {
     await expect(page.getByRole("button", { name: "Find the disagreement" })).toBeVisible();
   });
 });
+
+test.describe("ambiguity", () => {
+  async function repaired(page: import("@playwright/test").Page) {
+    await fresh(page);
+    await findDisagreement(page);
+    await page.getByRole("button", { name: /Neither/ }).click();
+    await moveCarLeftByKeyboard(page);
+    await page.getByRole("button", { name: "Turn this into a test" }).click();
+    await expect(page.getByText("Local assertion passed").last()).toBeVisible();
+  }
+
+  test("after a repair, a rival rule that also passes is offered as the next question", async ({ page }) => {
+    await repaired(page);
+    const panel = page.locator("#ambiguity");
+    await expect(panel.getByRole("heading", { name: /don.t settle this yet/ })).toBeVisible({ timeout: 15_000 });
+    await expect(panel.locator("tbody tr").first()).toBeVisible();
+
+    await panel.getByRole("button", { name: "Decide this case" }).click();
+    const keepMine = page.getByRole("button", { name: "Keep C" });
+    await expect(keepMine).toBeEnabled({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Keep D" })).toBeEnabled();
+    await expect(page.getByText("Also passes every test so far, with a different rule")).toBeVisible();
+
+    await keepMine.click();
+    await page.getByRole("button", { name: "Turn this into a test" }).click();
+    await expect(page.getByText("Local assertion passed").last()).toBeVisible();
+    await expect(page.getByText("Earlier decisions: 1/1")).toBeVisible();
+    await expect(page.locator(".decisions > li")).toHaveCount(2);
+  });
+
+  test("keeping A and answering a follow-up leaves A and B in their original order", async ({ page }) => {
+    await fresh(page);
+    await findDisagreement(page);
+    await page.getByRole("button", { name: "Keep A" }).click();
+    await page.getByRole("button", { name: "Turn this into a test" }).click();
+    await page.locator("#ambiguity").getByRole("button", { name: "Decide this case" }).click({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Keep A" })).toBeVisible();
+    await page.getByRole("button", { name: "Find the disagreement" }).click();
+    await expect(page.locator(".decide-btn")).toHaveText(["Keep A", "Keep B", /Neither/]);
+  });
+
+  test("a new search after a follow-up compares the original versions again", async ({ page }) => {
+    await repaired(page);
+    await page.locator("#ambiguity").getByRole("button", { name: "Decide this case" }).click({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Keep D" })).toBeVisible();
+    await page.getByRole("button", { name: "Find the disagreement" }).click();
+    await expect(page.getByRole("button", { name: "Keep A" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Keep B" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Keep D" })).toHaveCount(0);
+  });
+});

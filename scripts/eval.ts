@@ -18,7 +18,6 @@ import { X_AUTHORED } from "../src/adapters/excalidraw/policies.ts";
 import { expectedSelection, FIVE_SHAPES, heldOutScenes, probe, ruleCase, xBaseline, xObservable, X_RULES } from "../src/adapters/excalidraw/scenes.ts";
 import { createNexusService } from "../server/nexus/service.ts";
 import { fireworksProvider } from "../server/nexus/provider.ts";
-import { registerServerApp } from "../server/nexus/apps.ts";
 
 type Intent = "same-fill-and-outline" | "same-fill-or-outline" | "unsupported";
 const REQUIREMENTS: { id: string; text: string; intent: Intent; kind: string }[] = [
@@ -117,14 +116,6 @@ for (const r of REQUIREMENTS) {
 const key = process.env.FIREWORKS_API_KEY?.trim();
 let live: Record<string, unknown> = { status: "not run: FIREWORKS_API_KEY not set (unverified)" };
 if (key) {
-  registerServerApp({
-    id: "excalidraw",
-    language: SIMILAR_LANGUAGE,
-    domain:
-      "A drawing canvas. Exactly one shape is selected as the reference. Select similar selects the reference and every supported shape for which the predicate holds.",
-    baselineDescription: "Identical shapes are selected; shapes that differ in every style are not.",
-    publicExamples: ['{"op":"select","where":{"op":"sameAs","field":"type"}}'],
-  });
   const svc = createNexusService({
     provider: fireworksProvider(key, "auto"),
     requestedModel: "auto",

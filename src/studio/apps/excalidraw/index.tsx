@@ -28,6 +28,7 @@ import {
   X_RULES,
 } from "../../../adapters/excalidraw/scenes.ts";
 import { candidateFiles, emitNativeTest, similarPolicyHash, X_PATHS } from "../../../adapters/excalidraw/emit.ts";
+import { validateExcalidrawInner } from "../../../adapters/excalidraw/schema.ts";
 import { localRepair } from "../../../policies/repair.ts";
 import { unifiedPatch } from "../../../export/patch.ts";
 import { sha256Hex } from "../../../engine/hash.ts";
@@ -398,7 +399,7 @@ export const excalidrawApp: StudioApp<XState, XAction, XObservation, XSpace> = {
     };
     return { patch, patchHash: sha256Hex(patch), test: { ...test, hash: sha256Hex(test.content) }, manifest, staleBase: [], policyModule };
   },
-  validateInner: (initial) => (initial && Array.isArray((initial as XState).elements) ? null : "Not an Excalidraw scene"),
+  validateInner: validateExcalidrawInner,
   baseRoot: "excalidraw",
   correctionStart: (pre) => pre,
   ChallengePanel: (p) => <SceneChallenge onApply={p.onApply} config={p.config} initial={p.initial} />,

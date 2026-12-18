@@ -40,7 +40,8 @@ export function classify(e: unknown, signal?: AbortSignal): ProviderError {
   if (status === 401 || status === 403) return new ProviderError("auth", "The provider rejected the server credentials");
   if (status === 402) return new ProviderError("quota", "Provider quota or billing limit reached");
   if (status === 429) return new ProviderError("rate_limited", "Provider rate limit reached");
-  if (/timeout/i.test(name)) return new ProviderError("timeout", "Provider request timed out");
+  // The SDK's timeout error is named "Error"; only its message says what happened.
+  if (/timeout/i.test(name) || /timed? ?out/i.test(String((e as Error).message ?? ""))) return new ProviderError("timeout", "Provider request timed out");
   if (/connection|fetch|ECONN|ENOTFOUND/i.test(name + String((e as Error).message ?? "")))
     return new ProviderError("unreachable", "Could not reach the provider");
   return new ProviderError("provider", `Provider error${status ? ` (HTTP ${status})` : ""}`);

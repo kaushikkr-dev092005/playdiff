@@ -158,3 +158,165 @@ test.describe("mobile", () => {
     });
   }
 });
+
+test.describe("damaged saved state", () => {
+  const key = "playdiff.session.v1.pitlane";
+  const damaged: [string, string][] = [
+    ["not JSON", "{oops"],
+    ["null", "null"],
+    ["a session from another build", JSON.stringify({ requirement: "x", phase: "compare", search: { actions: [{}] } })],
+    ["the right version, the wrong shape", JSON.stringify({ v: 1, requirement: "x", phase: "tested", search: 7 })],
+  ];
+  for (const [name, value] of damaged) {
+    test(`${name} is discarded`, async ({ page }) => {
+      await fresh(page);
+      await page.addInitScript(
+        ([k, v]) => {
+          if (!sessionStorage.getItem("seeded")) {
+            sessionStorage.setItem("seeded", "1");
+            localStorage.setItem(k!, v!);
+          }
+        },
+        [key, value],
+      );
+      await page.reload();
+      await expect(page.getByRole("button", { name: "Find the disagreement" })).toBeVisible();
+      await expect(page.getByText("Something went wrong")).toHaveCount(0);
+    });
+  }
+
+  test("a well-formed session with actions the app cannot replay is discarded", async ({ page }) => {
+    await fresh(page);
+    await findDisagreement(page);
+    await page.evaluate((k) => {
+      const s = JSON.parse(localStorage.getItem(k)!);
+      s.search.actions = [null];
+      const bad = JSON.stringify(s);
+      // The page saves its state on the way out, so plant the value after that.
+      window.addEventListener("pagehide", () => localStorage.setItem(k, bad));
+      localStorage.setItem(k, bad);
+    }, key);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Find the disagreement" })).toBeVisible();
+    await expect(page.getByText("Something went wrong")).toHaveCount(0);
+  });
+
+  test("a render error shows a reset button instead of a blank page", async ({ page }) => {
+    await fresh(page);
+    await expect(page.getByText("No locked decisions yet")).toBeVisible();
+    await page.evaluate(async () => {
+      const row = {
+        schema: "playdiff.decision/1",
+        id: "a".repeat(64),
+        revision: 1,
+        supersedes: null,
+        adapter: { id: "pitlane", version: "pitlane@1.0.0" },
+        requirement: "broken on purpose",
+        initial: null,
+        actions: [null],
+        assertions: [{ path: "x", expected: 1 }],
+        choice: { kind: "neither", candidateId: null },
+        candidates: [],
+        selected: null,
+        rule: null,
+        provenance: { mode: "local", source: "authored", requestedModel: null, returnedModel: null, generationMs: null, note: "" },
+        baseFiles: {},
+        testHash: null,
+        createdAt: "2026-12-17",
+      };
+      await new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("playdiff", 1);
+        open.onupgradeneeded = () => open.result.createObjectStore("decisions", { keyPath: "id" });
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction("decisions", "readwrite");
+          tx.objectStore("decisions").put(row);
+          tx.objectStore("decisions").put({ id: "not-a-decision" });
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+        };
+      });
+    });
+    await page.reload();
+    // The row that fails the schema is skipped; the other one is listed and throws when opened.
+    const rows = page.locator(".decisions > li");
+    await expect(rows).toHaveCount(1);
+    await rows.getByRole("button").click();
+    await expect(page.getByRole("heading", { name: "Something went wrong in the workbench." })).toBeVisible();
+    await page.getByRole("button", { name: "Reset and reload the workbench" }).click();
+    await expect(page.getByRole("button", { name: "Find the disagreement" })).toBeVisible();
+  });
+});
+
+test.describe("ambiguity", () => {
+  async function repaired(page: import("@playwright/test").Page) {
+    await fresh(page);
+    await findDisagreement(page);
+    await page.getByRole("button", { name: /Neither/ }).click();
+    await moveCarLeftByKeyboard(page);
+    await page.getByRole("button", { name: "Turn this into a test" }).click();
+    await expect(page.getByText("Local assertion passed").last()).toBeVisible();
+  }
+
+  test("after a repair, a rival rule that also passes is offered as the next question", async ({ page }) => {
+    await repaired(page);
+    const panel = page.locator("#ambiguity");
+    await expect(panel.getByRole("heading", { name: /don.t settle this yet/ })).toBeVisible({ timeout: 15_000 });
+    await expect(panel.locator("tbody tr").first()).toBeVisible();
+
+    await panel.getByRole("button", { name: "Decide this case" }).click();
+    const keepMine = page.getByRole("button", { name: "Keep C" });
+    await expect(keepMine).toBeEnabled({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Keep D" })).toBeEnabled();
+    await expect(page.getByText("Also passes every test so far, with a different rule")).toBeVisible();
+
+    await keepMine.click();
+    await page.getByRole("button", { name: "Turn this into a test" }).click();
+    await expect(page.getByText("Local assertion passed").last()).toBeVisible();
+    await expect(page.getByText("Earlier decisions: 1/1")).toBeVisible();
+    await expect(page.locator(".decisions > li")).toHaveCount(2);
+  });
+
+  test("keeping A and answering a follow-up leaves A and B in their original order", async ({ page }) => {
+    await fresh(page);
+    await findDisagreement(page);
+    await page.getByRole("button", { name: "Keep A" }).click();
+    await page.getByRole("button", { name: "Turn this into a test" }).click();
+    await page.locator("#ambiguity").getByRole("button", { name: "Decide this case" }).click({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Keep A" })).toBeVisible();
+    await page.getByRole("button", { name: "Find the disagreement" }).click();
+    await expect(page.locator(".decide-btn")).toHaveText(["Keep A", "Keep B", /Neither/]);
+  });
+
+  test("a new search after a follow-up compares the original versions again", async ({ page }) => {
+    await repaired(page);
+    await page.locator("#ambiguity").getByRole("button", { name: "Decide this case" }).click({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Keep D" })).toBeVisible();
+    await page.getByRole("button", { name: "Find the disagreement" }).click();
+    await expect(page.getByRole("button", { name: "Keep A" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Keep B" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Keep D" })).toHaveCount(0);
+  });
+});
+
+test("a repaired Neither decision can be exported and imported again", async ({ page }) => {
+  await fresh(page);
+  await findDisagreement(page);
+  await page.getByRole("button", { name: /Neither/ }).click();
+  await moveCarLeftByKeyboard(page);
+  await page.getByRole("button", { name: "Turn this into a test" }).click();
+  const rows = page.locator(".decisions > li");
+  await expect(rows).toHaveCount(1);
+  await rows.getByRole("button", { name: /Neither → Version C/ }).click();
+  const [download] = await Promise.all([page.waitForEvent("download"), rows.getByRole("button", { name: "Export JSON" }).click()]);
+  const file = await download.path();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(rows).toHaveCount(0);
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "decision.json", mimeType: "application/json", buffer: (await import("node:fs")).readFileSync(file) });
+  await expect(page.getByText(/^Imported decision [0-9a-f]{12}\./)).toBeVisible();
+  await expect(rows).toHaveCount(1);
+});

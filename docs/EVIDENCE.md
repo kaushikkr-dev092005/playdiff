@@ -168,6 +168,20 @@ Output: `artifacts/eval/eval.json`. The domain is Excalidraw Select similar. The
 | A known bad reducer fails for the intended reason | Pitlane, Cart, Calendar and Excalidraw red steps all require an AssertionError with a passing typecheck |
 | Rerun the benchmark after a presentation-only change | Semantic hash unchanged |
 
+## 6. Rerun on macOS after the hardening pass (18 Dec 2026)
+
+Sections 1–5 record the initial build on Windows. After the hardening pass, the following was run on macOS with Node 26.3.0:
+
+| Check | Result |
+|---|---|
+| `npm run verify:offline` | all 7 gates pass: 177 unit tests, `verify:export` 21 of 21, 26 of 26 browser tests |
+| `npm ci --omit=dev` then `npm start` on a built tree | serves `/` and `/api/status` |
+| Exported Pitlane, Cart and Calendar patches and decisions | byte-identical to the committed artifacts |
+| Excalidraw native test emitted for the recorded decision | sha256 equals `nativeTest.sha256` in `evidence.json` (`tests/emit-safety.test.ts`) |
+| Live mode, all four apps, against a local mock OpenAI-compatible server | propose and repair complete in the browser |
+
+The Excalidraw pipeline was not rerun, and no call to Fireworks was made.
+
 ## Not verified
 
 - A live Nexus round trip, and any Nexus-assisted development

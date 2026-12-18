@@ -56,6 +56,10 @@ Programs are JSON objects of the form `{ "op": ..., ...args }`. Each adapter reg
 
 Pitlane Undo indexes are event identities (`seq`), not array positions. A missing index (`null`) makes `prefix` and `removeAt` return the list unchanged, so one list's index can never remove a different event from another list.
 
+## Ambiguity check
+
+A program that passes every case is one answer, not necessarily the only one. After an implementation passes, `findAmbiguity` (`src/policies/ambiguity.ts`) enumerates other programs up to size 7, keeps those that satisfy the baseline and every locked decision, and runs `explore` on each against the chosen program. The first size with a rival that separates yields the question shown to the user, using that size's shortest witness. The search has a time limit and yields to the UI thread while it runs. A negative result is worded according to whether the search completed.
+
 ## Decisions, tests, patches
 
 A decision (`src/export/decision.ts`) stores:
@@ -67,6 +71,8 @@ A decision (`src/export/decision.ts`) stores:
 - provenance and base-file hashes
 
 Its ID is the canonical hash of its content. Imports are parsed with Zod. The importer checks the hash and the adapter-specific schema, and warns when the adapter version differs.
+
+A decision's ID is a checksum, not a signature: anyone can write a file whose hash matches. Each app therefore validates the starting state, actions and assertion paths of an imported decision, and the emitters refuse values that would be written into source code unquoted.
 
 Generated tests come from trusted templates. Their expected values are the approved observation and are never computed by the code under test. Each test imports the target through the app's stable public functions, so any implementation can be swapped in without editing the test. If a new answer conflicts with a locked decision (same inputs, a different value on an overlapping field), PlayDiff shows both side by side. The new answer is accepted only as an explicit superseding revision, and the earlier revision is kept.
 

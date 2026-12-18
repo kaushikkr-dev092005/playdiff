@@ -23,6 +23,8 @@ import { clearDecisions, clearSession, loadDecisions, loadSession, saveDecision,
 import { buildBundle, downloadBlob, downloadText } from "./download.ts";
 import * as live from "./live.ts";
 import { GenericBreakPanel } from "./GenericBreakPanel.tsx";
+import { AmbiguityPanel, type OpenQuestion } from "./AmbiguityPanel.tsx";
+import { restoreSession, SESSION_VERSION } from "./session.ts";
 import type { Mode } from "./App.tsx";
 
 type Phase = "ready" | "compare" | "nodiff" | "assert" | "tested";
@@ -49,7 +51,7 @@ type NoDiff = {
 type BaselineRow = ReturnType<typeof baselineReport>[number];
 type PostCheck = { decision: CaseResult; locked: { id: string; pass: boolean }[]; baselinePass: boolean; baselineFailed: number; baselineTotal: number };
 
-type Session = {
+export type Session = {
   requirement: string;
   space: unknown;
   initial: unknown | null;
@@ -108,10 +110,7 @@ function freshSession(app: AnyApp): Session {
 const nowIso = () => new Date().toISOString();
 
 export function Workbench({ app, mode, liveStatus, onMode }: { app: AnyApp; mode: Mode; liveStatus: live.LiveStatus | null; onMode: (m: Mode) => void }) {
-  const [s, setS] = useState<Session>(() => {
-    const saved = loadSession<Session>(app.id);
-    return saved && saved.requirement !== undefined ? { ...freshSession(app), ...saved } : freshSession(app);
-  });
+  const [s, setS] = useState<Session>(() => restoreSession(app, loadSession(app.id)) ?? freshSession(app));
   const [playing, setPlaying] = useState(false);
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [announce, setAnnounce] = useState("");
@@ -125,7 +124,7 @@ export function Workbench({ app, mode, liveStatus, onMode }: { app: AnyApp; mode
   const reduced = usePrefersReducedMotion();
   const update = useCallback((p: Partial<Session>) => setS((prev) => ({ ...prev, ...p })), []);
 
-  useEffect(() => saveSession(app.id, s), [app.id, s]);
+  useEffect(() => saveSession(app.id, { ...s, v: SESSION_VERSION }), [app.id, s]);
   useEffect(() => {
     void loadDecisions(app.id).then(setDecisions);
   }, [app.id]);
@@ -164,7 +163,8 @@ export function Workbench({ app, mode, liveStatus, onMode }: { app: AnyApp; mode
     const space = opts.space ?? s.space;
     const maxEdits = opts.maxEdits ?? s.maxEdits;
     const start = opts.initial ?? s.initial ?? app.makeAdapter(space).initial(s.seed);
-    let candidates = s.candidates;
+    // Rules introduced by a follow-up question belong to that question, not to a new search.
+    let candidates = mode === "live" ? s.candidates : s.candidates.filter((c) => c.source !== "local-search");
     let liveNote: string | null = null;
     let liveProvenance: live.LiveProvenance | null = null;
     if (mode === "live") {
@@ -294,16 +294,8 @@ export function Workbench({ app, mode, liveStatus, onMode }: { app: AnyApp; mode
       rule,
       provenance: {
         mode,
-        source: chosen
-          ? chosen.source === "nexus"
-            ? "nexus"
-            : chosen.source === "recorded"
-              ? "recorded"
-              : "authored"
-          : mode === "live"
-            ? "nexus"
-            : "local-search",
-        requestedModel: mode === "live" ? "auto" : null,
+        source: chosen ? chosen.source : mode === "live" ? "nexus" : "local-search",
+        requestedModel: mode === "live" ? (s.liveProvenance?.requestedModel ?? liveStatus?.live.model ?? "auto") : null,
         returnedModel: s.liveProvenance?.returnedModel ?? null,
         generationMs: s.liveProvenance?.durationMs ?? null,
         note:
@@ -470,9 +462,12 @@ export function Workbench({ app, mode, liveStatus, onMode }: { app: AnyApp; mode
     );
   };
 
-  /** First letter not used by a version on screen, so a proposal never shares a name with an existing version. */
+  /** Letters a new version must not take: everything on screen, plus the versions a fresh search will bring back. */
+  const reservedIds = () => new Set([...shownCandidates, ...s.candidates.filter((c) => c.source !== "local-search")].map((c) => c.id));
+
+  /** First letter not already taken, so a proposal never shares a name with an existing version. */
   const nextId = () => {
-    const used = new Set(shownCandidates.map((c) => c.id));
+    const used = reservedIds();
     for (let i = 0; i < 26; i++) {
       const id = String.fromCharCode(67 + i);
       if (!used.has(id)) return id;
@@ -603,6 +598,71 @@ export function Workbench({ app, mode, liveStatus, onMode }: { app: AnyApp; mode
     window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
   };
 
+  /** Puts the chosen rule and a rival that also passes side by side on the trace where they differ. */
+  const decideOpenQuestion = (q: OpenQuestion) => {
+    if (!s.proposal) return;
+    const mine = s.proposal;
+    const taken = new Set([...reservedIds(), mine.id]);
+    let code = 67;
+    while (taken.has(String.fromCharCode(code)) && code < 90) code++;
+    const id = String.fromCharCode(code);
+    const rival: StudioCandidate = {
+      id,
+      label: `Version ${id}`,
+      assumption: `Also passes every test so far, with a different rule: ${renderProgram(q.rival)}`,
+      expr: q.rival,
+      source: "local-search",
+    };
+    const r = compareAuthoredTrace(app, s.space, [mine, rival], q.initial, q.actions);
+    if ("error" in r || r.agree) {
+      setAnnounce("That case could not be reproduced.");
+      return;
+    }
+    update({
+      // Existing versions keep their order: it decides the columns and is part of a decision's identity.
+      candidates: [
+        ...s.candidates.filter((c) => c.id !== id).map((c) => (c.id === mine.id ? mine : c)),
+        ...(s.candidates.some((c) => c.id === mine.id) ? [] : [mine]),
+        rival,
+      ],
+      baseline: null,
+      search: {
+        initial: q.initial,
+        actions: r.actions,
+        groups: r.groups.map((g) => ({ candidateIds: g.candidateIds, observed: g.observed })),
+        label: "shortest",
+        explored: q.stats.explored,
+        editNodes: q.stats.editNodes,
+        probeNodes: q.stats.probeNodes,
+        depth: q.stats.depth,
+        maxDepthReached: q.stats.depth,
+        witnessCount: 1,
+        cutShort: null,
+        elapsedMs: q.stats.elapsedMs,
+        alternatives: [],
+        availability: 0,
+        failures: [],
+        config: { followUp: true },
+      },
+      noDiff: null,
+      phase: "compare",
+      frame: 0,
+      choice: null,
+      correction: null,
+      selected: [],
+      ruleId: null,
+      decision: null,
+      test: null,
+      preChecks: null,
+      repair: null,
+      proposal: null,
+      post: null,
+      conflicts: null,
+    });
+    setPlaying(true);
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  };
+
   const reset = async () => {
     cancel();
     clearSession(app.id);
@@ -647,7 +707,7 @@ export function Workbench({ app, mode, liveStatus, onMode }: { app: AnyApp; mode
             <Badge kind="info">{modeLabel}</Badge> {mode === "local" && "Keyless. Two authored interpretations run locally; nothing leaves your browser."}
             {mode === "live" &&
               (liveStatus?.live.configured
-                ? `Your requirement and the ${app.name} operation schema are sent to Nexus (model "auto"). ${liveStatus.live.remaining}/${liveStatus.live.max} calls left.`
+                ? `Your requirement and the ${app.name} operation schema are sent to Nexus (model "${liveStatus.live.model}"). ${liveStatus.live.remaining}/${liveStatus.live.max} calls left.`
                 : "Live mode needs FIREWORKS_API_KEY on the server. Free-text synthesis is disabled; the local simulation still works.")}
             {mode === "recorded" && "Generation comes from a saved run. Verification is rerun here."}{" "}
             <span className="muted">
@@ -1062,6 +1122,16 @@ export function Workbench({ app, mode, liveStatus, onMode }: { app: AnyApp; mode
               </div>
             )}
           </Section>
+        )}
+
+        {allPass && s.decision && chosen && (
+          <AmbiguityPanel
+            app={app}
+            space={s.space}
+            decisions={[s.decision, ...activeDecisions.filter((x) => x.id !== s.decision!.id && x.id !== s.decision!.supersedes)]}
+            implementation={chosen}
+            onDecide={decideOpenQuestion}
+          />
         )}
 
         {allPass && s.decision && chosen && (app.BreakPanel || app.freshVariants) && (

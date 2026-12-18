@@ -45,3 +45,23 @@ test("Excalidraw: five-shape scene, reject both, select R and T, confirm the AND
   await expect(table.locator("tbody tr td:nth-child(2).fail")).toHaveCount(0);
   await expect(table.locator("tbody tr").first().locator("td").last()).toHaveClass(/fail/);
 });
+
+for (const [app, button] of [
+  ["cart", "Compare on this cart"],
+  ["excalidraw", "Compare on this scene"],
+] as const) {
+  test(`${app}: a blind-challenge comparison survives a reload`, async ({ page }) => {
+    await fresh(page, `?app=${app}`);
+    await page.getByRole("button", { name: "Blind challenge" }).click();
+    await page.getByRole("button", { name: button }).click();
+    const keep = page.getByRole("button", { name: "Keep A" });
+    await expect(keep).toBeEnabled({ timeout: 15_000 });
+    const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), `playdiff.session.v1.${app}`);
+    await expect.poll(async () => (await saved()).phase).toBe("compare");
+    const before = await saved();
+    expect(before.maxEdits).toBe(0);
+    await page.reload();
+    await expect(keep).toBeVisible();
+    expect(await saved()).toEqual(before);
+  });
+}

@@ -63,7 +63,8 @@ export interface StudioApp<S, A, O, Sp> {
   Editor(props: EditorProps<S, O> & { space: Sp }): ReactNode;
   baseFiles: Record<string, string>;
   exportFiles(base: Record<string, string>, d: Decision, expr: Expr | null): ExportFiles;
-  validateInner(initial: unknown, actions: unknown[]): string | null;
+  /** Validates the app-specific parts of an imported decision. Returns an error message, or null if it is safe to use. */
+  validateInner(initial: unknown, actions: unknown[], assertions: readonly { path: string; expected?: unknown }[]): string | null;
   baseRoot: string;
   actorColor?(space: Sp, actor: string): string;
   /** Where the "Neither" editor starts. Defaults to the observation just before the probe. */

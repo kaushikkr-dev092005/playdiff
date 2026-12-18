@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ErrorBoundary } from "./ErrorBoundary.tsx";
 import { Workbench } from "./Workbench.tsx";
 import { APPS } from "./apps/registry.ts";
 import { fetchStatus, type LiveStatus } from "./live.ts";
@@ -78,7 +79,9 @@ export function App() {
           {theme === "light" ? "Dark" : "Light"}
         </button>
       </header>
-      <Workbench key={app.id + mode} app={app} mode={mode} liveStatus={status} onMode={setMode} />
+      <ErrorBoundary key={app.id + mode} appId={app.id}>
+        <Workbench app={app} mode={mode} liveStatus={status} onMode={setMode} />
+      </ErrorBoundary>
     </div>
   );
 }

@@ -70,6 +70,42 @@ export function plain(s: string | null | undefined, max = 300): string {
     .trim();
 }
 
+const REPAIR_WINDOW_MS = 10 * 60_000;
+const MAX_TRACKED_DECISIONS = 5000;
+/** Failures where the provider did no work for us, so the attempt is given back. */
+const REFUNDED = new Set(["auth", "quota", "rate_limited", "unreachable"]);
+
+/**
+ * Counts repair requests per client and decision (app, trace and demonstrated
+ * result), so the cap does not depend on the attempt number the client sends,
+ * and one visitor cannot use up another visitor's attempts.
+ */
+function createRepairLedger(max: number, clock: () => number) {
+  const seen = new Map<string, { count: number; since: number }>();
+  return {
+    take(key: string): boolean {
+      const now = clock();
+      let entry = seen.get(key);
+      if (entry && now - entry.since >= REPAIR_WINDOW_MS) {
+        seen.delete(key); // re-inserted below, so eviction order follows the new window
+        entry = undefined;
+      }
+      if (!entry) {
+        if (seen.size >= MAX_TRACKED_DECISIONS) seen.delete(seen.keys().next().value!);
+        entry = { count: 0, since: now };
+        seen.set(key, entry);
+      }
+      if (entry.count >= max) return false;
+      entry.count++;
+      return true;
+    },
+    refund(key: string) {
+      const entry = seen.get(key);
+      if (entry && entry.count > 0) entry.count--;
+    },
+  };
+}
+
 export type Provenance = { requestedModel: string; returnedModel: string | null; durationMs: number; usage: Record<string, number> | null; attempts: number };
 
 type Err = { ok: false; error: { type: string; message: string }; provenance?: Provenance };
@@ -77,6 +113,7 @@ type Err = { ok: false; error: { type: string; message: string }; provenance?: P
 export function createNexusService(cfg: ServiceConfig) {
   const clock = cfg.clock ?? (() => Date.now());
   const log = cfg.log ?? (() => {});
+  const repairs = createRepairLedger(cfg.budget.maxRepairsPerDecision, clock);
 
   const status = () => ({
     live: {
@@ -188,13 +225,28 @@ export function createNexusService(cfg: ServiceConfig) {
     };
   }
 
-  async function repair(raw: unknown, signal: AbortSignal) {
+  /** `client` identifies the caller for the per-decision cap; the HTTP server passes the remote address. */
+  async function repair(raw: unknown, signal: AbortSignal, client = "local") {
     const req = RepairRequest.safeParse(raw);
     if (!req.success) return { ok: false as const, error: { type: "bad_request", message: req.error.issues[0]?.message ?? "invalid request" } };
     if (req.data.attempt > cfg.budget.maxRepairsPerDecision)
       return { ok: false as const, error: { type: "quota", message: `At most ${cfg.budget.maxRepairsPerDecision} repair attempts per decision` } };
     const app = SERVER_APPS[req.data.appId];
     if (!app) return { ok: false as const, error: { type: "bad_request", message: "unknown app" } };
+    let key: string;
+    try {
+      key = contentHash({ client, app: app.id, witness: req.data.witness, assertions: req.data.assertions });
+    } catch {
+      return { ok: false as const, error: { type: "bad_request", message: "witness or assertions cannot be read" } };
+    }
+    if (!repairs.take(key))
+      return {
+        ok: false as const,
+        error: {
+          type: "quota",
+          message: `At most ${cfg.budget.maxRepairsPerDecision} repair attempts per decision. Try again in ${REPAIR_WINDOW_MS / 60_000} minutes.`,
+        },
+      };
     const t0 = clock();
     let feedback: string | null = null;
     let lastModel: string | null = null;
@@ -204,6 +256,7 @@ export function createNexusService(cfg: ServiceConfig) {
       try {
         reply = await call(repairMessages(app, req.data, feedback), signal, 1200);
       } catch (e) {
+        if (attempts === 1 && REFUNDED.has((e instanceof ProviderError ? e : classify(e)).type)) repairs.refund(key);
         return fail(e, { requestedModel: cfg.requestedModel, returnedModel: lastModel, durationMs: clock() - t0, usage, attempts });
       }
       lastModel = reply.model;

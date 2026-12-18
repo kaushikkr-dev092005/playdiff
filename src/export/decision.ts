@@ -68,7 +68,7 @@ export type ImportResult = { ok: true; decision: Decision; warnings: string[] } 
 export function parseDecision(
   text: string,
   expectedAdapter: { id: string; version: string },
-  validateInner: (initial: unknown, actions: unknown[]) => string | null,
+  validateInner: (initial: unknown, actions: unknown[], assertions: Assertion[]) => string | null,
 ): ImportResult {
   if (text.length > 200_000) return { ok: false, error: "File is larger than 200 KB." };
   let raw: unknown;
@@ -90,10 +90,12 @@ export function parseDecision(
     };
   const d = parsed.data;
   if (d.adapter.id !== expectedAdapter.id) return { ok: false, error: `Decision is for adapter "${d.adapter.id}", not "${expectedAdapter.id}".` };
-  const inner = validateInner(d.initial, d.actions);
+  const inner = validateInner(d.initial, d.actions, d.assertions);
   if (inner) return { ok: false, error: inner };
   const { id, schema: _s, createdAt: _c, testHash: _t, ...rest } = d;
-  if (decisionId(rest) !== id) return { ok: false, error: "Decision content does not match its hash." };
+  // A "neither" decision gets its id before any implementation exists; `selected` is attached once a repair passes.
+  const matches = decisionId(rest) === id || (d.choice.kind === "neither" && decisionId({ ...rest, selected: null }) === id);
+  if (!matches) return { ok: false, error: "Decision content does not match its hash." };
   const warnings: string[] = [];
   if (d.adapter.version !== expectedAdapter.version)
     warnings.push(

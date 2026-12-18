@@ -154,6 +154,16 @@ export function candidateFiles(base: { types: string; index: string; en: string 
 
 const lit = (v: unknown) => JSON.stringify(v);
 
+/**
+ * Text for a `//` comment in generated source. JSON.stringify escapes \n and \r
+ * but not U+2028 or U+2029, which also end a line in JavaScript.
+ */
+const commentText = (v: string) =>
+  lit(v)
+    .slice(1, -1)
+    .replace(/[\u2028\u2029]/g, (c) => "\\u" + c.charCodeAt(0).toString(16))
+    .replace(/\*\//g, "* /");
+
 function sceneRows(state: XState) {
   return state.elements.map((e: XShape) => ({
     label: e.label,
@@ -207,9 +217,9 @@ import { Excalidraw } from "../index";
 import { API } from "./helpers/api";
 import { act, render, unmountComponent } from "./test-utils";
 
-// Decision ${d.id}
-// Requirement: ${lit(d.requirement).slice(1, -1).replace(/\*\//g, "* /")}
-// Rule: ${d.rule ? lit(d.rule).slice(1, -1) : "(example only)"}
+// Decision ${commentText(d.id)}
+// Requirement: ${commentText(d.requirement)}
+// Rule: ${d.rule ? commentText(d.rule) : "(example only)"}
 // Expected selections were approved by a person; they are not computed by the code under test.
 
 unmountComponent();

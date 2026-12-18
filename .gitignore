@@ -5,6 +5,7 @@ artifacts/tmp/
 test-results/
 playwright-report/
 *.log
+.DS_Store
 .env
 .env.*
 !.env.example

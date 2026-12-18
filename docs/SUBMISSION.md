@@ -33,7 +33,7 @@ Other rules that apply to the whole entry:
 - The project must be new and started during the build week (from 14 Dec 2026).
 - Use only code, models, libraries and data you have permission to use and share, and credit third-party contributions.
 - Show a real run, save the evidence, and keep measured results apart from estimates. Fabricated usage, results or contributions may disqualify an entry.
-- Builders must meet the registration conditions: an eligible location, organizer approval, age 18 or over, and registration with the same email as their Nexus account.
+- Builders must meet the registration conditions: report their country or region of residence, build from a location where Nexus and the chosen model option are permitted and available, get organizer approval, be 18 or over (or the local age of adulthood if higher), and register with the email they use or plan to use for Nexus.
 
 ## Project description (180 characters or fewer)
 

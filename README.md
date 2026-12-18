@@ -4,6 +4,10 @@ PlayDiff finds the shortest interaction where two implementations that both pass
 
 > I asked for Undo. Two versions passed every test we had. Watch what happens to Mira's paint.
 
+![After a repair, PlayDiff finds a second rule that passes the same tests but behaves differently, and asks you to decide that case](artifacts/screenshots/ambiguity-panel.png)
+
+After a repair, PlayDiff checks whether your tests pin the behavior down. Here they don't. Another rule passes every test but behaves differently after this sequence: you move the car right, Mira moves it left, you press Undo. You decide that case too.
+
 ## Start
 
 Requires Node.js 22.12 or newer.
@@ -99,3 +103,4 @@ The numbers below come from commands run during the build. Details are in `docs/
 - Excalidraw is © 2020 Excalidraw, MIT License: https://github.com/excalidraw/excalidraw. PlayDiff ships three unmodified upstream files from the pinned commit in `integrations/excalidraw/base/` so the browser can build patches.
 - The race car, the interface and all other code were written for this project.
 - AI assistance: this repository was written with an AI coding agent (Kiro) directed by the builder. The agent's model was not routed through Fireworks Nexus.
+- The later hardening pass (pull request 1: server and studio fixes, validation of imported decisions, the ambiguity check, and the submission notes and demo script) was also written with an AI coding assistant, directed by Praveen Kumar Pranjal. It was not routed through Fireworks Nexus either.
